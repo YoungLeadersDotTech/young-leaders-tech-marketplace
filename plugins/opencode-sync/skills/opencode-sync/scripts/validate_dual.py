@@ -41,7 +41,7 @@ never be read as an OpenCode 2 agent.
 
 OpenCode version (--opencode-version 1|2): chooses which OpenCode format the OC rules
 check against. When not given it is resolved like the generators do, but with the
-binary as a last resort: the manifest, then .opencode-sync/config.json, then
+binary as a last resort: .opencode-sync/config.json, then the manifest, then
 `opencode --version`, then v1. The chosen target is printed at the top of the report
 and recorded in the --json summary. With --target claude no version is needed.
 
@@ -593,8 +593,8 @@ def main():
     ap.add_argument("--verbose", action="store_true", help="print every finding even on large scans")
     ap.add_argument("--json", dest="json_out", help="write findings as JSON")
     ap.add_argument("--opencode-version", default=None,
-                    help="OpenCode major version to check against: 1 or 2 (default: the manifest, then "
-                         ".opencode-sync/config.json, then `opencode --version`, then 1)")
+                    help="OpenCode major version to check against: 1 or 2 (default: "
+                         ".opencode-sync/config.json, then the manifest, then `opencode --version`, then 1)")
     ap.add_argument("--manifest", default=".opencode-sync/manifest.json",
                     help="drift manifest, read for the recorded OpenCode version")
     args = ap.parse_args()

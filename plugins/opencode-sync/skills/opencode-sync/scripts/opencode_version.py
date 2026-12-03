@@ -6,15 +6,23 @@ and check_drift.py so no script carries its own copy of this logic.
 
 Resolution order (first one that gives an answer wins):
   1. an explicit flag (--opencode-version 1|2)
-  2. the version recorded in the manifest (key "opencode_version")
-  3. a repo-level setting in .opencode-sync/config.json (key "opencode_version")
+  2. a repo-level setting in .opencode-sync/config.json (key "opencode_version")
+  3. the version recorded in the manifest (key "opencode_version")
   4. the local binary (`opencode --version`) - skipped by the generators, see below
   5. v1
+
+The setting outranks the manifest on purpose. The setting is something a person
+wrote; the manifest only records what was last generated, and every generator run
+writes it. With the manifest first, editing the setting would do nothing once a
+repo had generated v1 files. (This reverses the first draft's order; decided at
+the Phase 2 gate.) check_drift.py agrees: it compares the setting with the manifest
+to report VERSION_CHANGED.
 
 The generators (sync_agents.py, sync_commands.py, ingest_source.py) call
 resolve_version(use_binary=False): they only write v2 when it is chosen on
 purpose (steps 1 to 3), so installing OpenCode 2 never changes their output on
-its own. The validator and the drift check use the full order.
+its own. The validator uses the full order. The drift check never probes the
+binary either, and takes its intent only from steps 1 and 2.
 
 A missing or unreadable binary is not an error: the run falls back to v1 and
 carries one warning. A value that is not 1 or 2, or a file that is not valid
@@ -114,13 +122,13 @@ def resolve_version(flag=None, manifest_path=None, config_path=None, runner=None
     if flag is not None:
         return VersionResult(parse_major(flag), "flag")
 
-    from_manifest = _read_setting(manifest_path)
-    if from_manifest is not None:
-        return VersionResult(from_manifest, "manifest")
-
     from_config = _read_setting(config_path)
     if from_config is not None:
         return VersionResult(from_config, "repo-setting")
+
+    from_manifest = _read_setting(manifest_path)
+    if from_manifest is not None:
+        return VersionResult(from_manifest, "manifest")
 
     if not use_binary:
         return VersionResult(1, "default")

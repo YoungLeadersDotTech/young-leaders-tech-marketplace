@@ -22,8 +22,9 @@ never read as OpenCode 2.
 ## OpenCode version
 
 `--opencode-version 1|2` says which OpenCode format the OC rules check against. Left
-out, it is resolved in this order: the manifest's recorded `opencode_version`,
-`.opencode-sync/config.json`, `opencode --version`, then v1 (with a warning when the
+out, it is resolved in this order: `opencode_version` in `.opencode-sync/config.json`
+(a setting you wrote outranks a record of what was last generated), the manifest's
+recorded `opencode_version`, `opencode --version`, then v1 (with a warning when the
 binary cannot be read). The target is printed at the top of the report
 (`OpenCode target: v2 (from flag)`) and recorded as `opencode_version` and
 `opencode_version_source` in the `--json` summary. `--target claude` never needs it.

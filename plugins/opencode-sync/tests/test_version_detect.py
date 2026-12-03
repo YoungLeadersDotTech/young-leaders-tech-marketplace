@@ -1,8 +1,9 @@
 """Tests for opencode_version: which OpenCode major version a run targets.
 
-Resolution order (AC-4): explicit flag, then the version recorded in the
-manifest, then a repo-level setting in .opencode-sync/config.json, then the
-local binary, then v1. A missing binary warns and falls back to v1.
+Resolution order (AC-4, amended at the Phase 2 gate): explicit flag, then a
+repo-level setting in .opencode-sync/config.json, then the version recorded in
+the manifest, then the local binary, then v1. A missing binary warns and falls
+back to v1.
 """
 
 import json
@@ -78,10 +79,29 @@ class ResolveVersionTests(unittest.TestCase):
         self.assertEqual((result.major, result.source), (2, "flag"))
         self.assertEqual(result.warnings, [])
 
-    def test_manifest_beats_repo_setting_and_binary(self):
+    def test_repo_setting_beats_the_manifest(self):
+        # The setting is something a person wrote on purpose; the manifest only records
+        # what was last generated. Every generator run writes the manifest, so with the
+        # manifest first, editing the setting would do nothing once a repo had generated v1.
+        self.manifest.write_text(json.dumps({"opencode_version": 1}))
+        self.config.write_text(json.dumps({"opencode_version": 2}))
+        result = self.resolve(runner=binary_says("1.19.6"))
+        self.assertEqual((result.major, result.source), (2, "repo-setting"))
+
+    def test_repo_setting_beats_the_manifest_in_the_other_direction_too(self):
         self.manifest.write_text(json.dumps({"opencode_version": 2}))
         self.config.write_text(json.dumps({"opencode_version": 1}))
+        result = self.resolve(use_binary=False)
+        self.assertEqual((result.major, result.source), (1, "repo-setting"))
+
+    def test_manifest_beats_the_binary_when_there_is_no_repo_setting(self):
+        self.manifest.write_text(json.dumps({"opencode_version": 2}))
         result = self.resolve(runner=binary_says("1.19.6"))
+        self.assertEqual((result.major, result.source), (2, "manifest"))
+
+    def test_manifest_is_used_by_generators_that_skip_the_binary(self):
+        self.manifest.write_text(json.dumps({"opencode_version": 2}))
+        result = self.resolve(runner=binary_says("1.19.6"), use_binary=False)
         self.assertEqual((result.major, result.source), (2, "manifest"))
 
     def test_repo_setting_beats_binary(self):

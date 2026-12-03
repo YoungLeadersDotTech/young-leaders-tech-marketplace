@@ -790,8 +790,8 @@ def main():
     ap.add_argument("--opencode-command-dir",
                     help="output directory for generated commands (default: ~/.config/opencode/command when any global target is used, otherwise .opencode/command; commands instead of command on v2)")
     ap.add_argument("--opencode-version", default=None,
-                    help="OpenCode major version to write for: 1 or 2 (default: the manifest, then "
-                         ".opencode-sync/config.json, then 1)")
+                    help="OpenCode major version to write for: 1 or 2 (default: "
+                         ".opencode-sync/config.json, then the manifest, then 1)")
     ap.add_argument("--convert-config", action="store_true",
                     help="with --opencode-version 2: convert an existing V1 config file to V2 before merging "
                          "(without it, a V1 file is refused rather than mixed)")
