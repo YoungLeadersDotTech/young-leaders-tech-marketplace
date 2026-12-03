@@ -17,13 +17,23 @@ What it does:
   3. Writes <out-dir>/<name>.md with a GENERATED header and records the sync in
      the shared drift manifest used by check_drift.py.
 
+OpenCode version (--opencode-version 1|2):
+  v1 (the default) writes .opencode/command/ with `subtask` and a separate
+  `variant`. v2 writes .opencode/commands/ with `subagent` in place of `subtask`
+  and the variant joined to the model as provider/model#variant. v2 is only used
+  when chosen: by the flag, by the version recorded in the manifest, or by
+  "opencode_version" in .opencode-sync/config.json. Having v2 installed does not
+  switch generation on its own. Note that OpenCode 2 runs a delegated command as
+  a background child session whichever field name is used.
+
 Usage:
   python3 sync_commands.py path/to/command.md [more.md ...] \
-      [--out-dir .opencode/command] [--provider anthropic] \
+      [--out-dir .opencode/command] [--opencode-version 1|2] [--provider anthropic] \
       [--manifest .opencode-sync/manifest.json] [--model-map model_map.json] \
       [--dry-run] [--strict]
 
-Exit codes: 0 ok | 1 parse or write failure | 2 warnings under --strict
+Exit codes: 0 ok | 1 parse or write failure | 2 warnings under --strict, or a bad
+--opencode-version
 """
 
 import argparse
@@ -33,6 +43,11 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import opencode_version
+
+# Directories OpenCode scans for commands. The same name in both is a conflict.
+COMMAND_DIRS = ("command", "commands")
 
 
 MODEL_ALIASES = {
@@ -117,9 +132,29 @@ def map_model(model, provider, aliases):
     return f"{provider}/{m}", f"model '{m}' not in model map - assumed '{provider}/{m}', TODO-VERIFY on models.dev"
 
 
+def default_command_out_dir(major):
+    """Where command files go when --out-dir is not given."""
+    return ".opencode/commands" if major == 2 else ".opencode/command"
+
+
+def duplicate_command_paths(out_dir, name):
+    """Other command directories next to out_dir that already hold <name>.md."""
+    out = Path(out_dir)
+    found = []
+    for d in COMMAND_DIRS:
+        sibling = out.parent / d
+        if sibling.name == out.name:
+            continue
+        candidate = sibling / f"{name}.md"
+        if candidate.exists():
+            found.append(candidate)
+    return found
+
+
 def build_output(source_path, fm, body, args):
     name = source_path.stem
     description = (fm.get("description") or "").strip()
+    major = getattr(args, "opencode_version", 1)
     warnings = []
     if not description:
         warnings.append("description missing - OpenCode commands need a description; inserted a placeholder")
@@ -133,10 +168,23 @@ def build_output(source_path, fm, body, args):
         warnings.append("argument-hint has no OpenCode equivalent - dropped")
 
     out = ["---", f"description: {_yaml_str(description)}"]
-    for key in ("agent", "variant", "subtask"):
-        value = (fm.get(key) or "").strip()
-        if value:
-            out.append(f"{key}: {_yaml_str(value)}")
+    if major == 2:
+        agent = (fm.get("agent") or "").strip()
+        if agent:
+            out.append(f"agent: {_yaml_str(agent)}")
+        subtask = (fm.get("subtask") or "").strip()
+        if subtask:
+            out.append(f"subagent: {_yaml_str(subtask)}")
+        variant = (fm.get("variant") or "").strip()
+        if variant and model:
+            model = f"{model}#{variant}"
+        elif variant:
+            warnings.append(f"variant '{variant}' has no model to join to - dropped")
+    else:
+        for key in ("agent", "variant", "subtask"):
+            value = (fm.get(key) or "").strip()
+            if value:
+                out.append(f"{key}: {_yaml_str(value)}")
     if model:
         out.append(f"model: {model}")
     out.append("---")
@@ -155,13 +203,38 @@ def build_output(source_path, fm, body, args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inputs", nargs="+", help="Claude command .md files, or directories to scan")
-    ap.add_argument("--out-dir", default=".opencode/command", help="output directory (default: .opencode/command)")
+    ap.add_argument(
+        "--out-dir",
+        default=None,
+        help="output directory (default: .opencode/command for v1, .opencode/commands for v2)",
+    )
+    ap.add_argument(
+        "--opencode-version",
+        default=None,
+        help="OpenCode major version to write for: 1 or 2 (default: the manifest, then "
+        ".opencode-sync/config.json, then 1)",
+    )
     ap.add_argument("--provider", default="anthropic", help="provider prefix for bare model ids")
     ap.add_argument("--model-map", help="JSON file overriding the model alias table")
     ap.add_argument("--manifest", default=".opencode-sync/manifest.json")
     ap.add_argument("--dry-run", action="store_true", help="print what would be written, write nothing")
     ap.add_argument("--strict", action="store_true", help="exit 2 if any conversion produced warnings")
     args = ap.parse_args()
+
+    try:
+        chosen = opencode_version.resolve_version(
+            flag=args.opencode_version,
+            manifest_path=args.manifest,
+            config_path=Path(args.manifest).parent / "config.json",
+            use_binary=False,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    args.opencode_version = chosen.major
+    print(chosen.describe(), file=sys.stderr)
+    if args.out_dir is None:
+        args.out_dir = default_command_out_dir(chosen.major)
 
     args.model_aliases = dict(MODEL_ALIASES)
     if args.model_map:
@@ -201,6 +274,12 @@ def main():
             print(f"  - {w}")
         if warnings:
             any_warnings = True
+        for other in duplicate_command_paths(out_dir, name):
+            print(
+                f"  - duplicate command '{name}': also at {other.as_posix()} - "
+                "OpenCode scans both directories, so remove or regenerate the stale copy"
+            )
+            any_warnings = True
 
         if not args.dry_run:
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -214,6 +293,7 @@ def main():
             }
 
     if not args.dry_run and files:
+        manifest["opencode_version"] = chosen.major
         Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
         Path(args.manifest).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"manifest updated: {args.manifest}")
