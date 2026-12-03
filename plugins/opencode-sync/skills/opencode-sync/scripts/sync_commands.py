@@ -26,11 +26,23 @@ OpenCode version (--opencode-version 1|2):
   switch generation on its own. Note that OpenCode 2 runs a delegated command as
   a background child session whichever field name is used.
 
+Skill commands (--skill-commands, off by default):
+  OpenCode lists a skill in the prompt box's slash menu only when a command of the same
+  name exists. With the flag the inputs are SKILL.md files, skill folders or plugin
+  folders (tests, fixtures and hidden folders are skipped), and one thin command per
+  skill is written that loads the skill by name and passes $ARGUMENTS. The id is
+  kebab-case: a colon becomes a hyphen and a single-word name gets its plugin as a
+  prefix (ef-ticket-to-pr:init -> ef-ticket-to-pr-init, init in plugin ef -> ef-init).
+  Skills marked user-invocable: false get no command. A command that would overwrite a
+  file opencode-sync did not generate, one generated from a different source, or an id
+  two skills share is REFUSED (exit 1) and the rest are still written. The wrappers go
+  in the manifest, so check_drift.py reports a changed skill as CANONICAL_CHANGED.
+
 Usage:
   python3 sync_commands.py path/to/command.md [more.md ...] \
       [--out-dir .opencode/command] [--opencode-version 1|2] [--provider anthropic] \
       [--manifest .opencode-sync/manifest.json] [--model-map model_map.json] \
-      [--dry-run] [--strict]
+      [--skill-commands] [--no-compat-note] [--dry-run] [--strict]
 
 Exit codes: 0 ok | 1 parse or write failure | 2 warnings under --strict, or a bad
 --opencode-version
@@ -206,9 +218,228 @@ def build_output(source_path, fm, body, args):
     return name, "\n".join(out), warnings, src_sha
 
 
+# ---------------------------------------------------------------------------
+# --skill-commands: one thin command per skill
+# ---------------------------------------------------------------------------
+
+DESCRIPTION_CAP = 1024
+SKILL_SKIP_DIRS = {"tests", "test", "fixtures", "node_modules"}
+
+
+def _slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", str(text or "").lower()).strip("-")
+
+
+def skill_command_id(name, plugin):
+    """Kebab-case command id for a skill, or None when the name has nothing usable.
+
+    A colon becomes a hyphen. A name that is still a single word gets its plugin as a prefix so two
+    plugins' `init` skills do not collide; with no plugin it stays bare.
+    """
+    slug = _slug(name)
+    if not slug:
+        return None
+    if "-" in slug:
+        return slug
+    prefix = _slug(plugin)
+    return f"{prefix}-{slug}" if prefix else slug
+
+
+def read_skill_frontmatter(text):
+    """name, description and user-invocable from a SKILL.md, handling plain, quoted, folded and literal values."""
+    lines, _body = split_frontmatter(text)
+    data = {}
+    if lines is None:
+        return data
+    key_re = re.compile(r"^([A-Za-z0-9_-]+):\s*(.*)$")
+    i = 0
+    while i < len(lines):
+        m = key_re.match(lines[i])
+        i += 1
+        if not m:
+            continue
+        key, rest = m.group(1), m.group(2).rstrip()
+        if rest in (">", "|", ">-", "|-", ">+", "|+"):
+            block = []
+            while i < len(lines) and (not lines[i].strip() or lines[i][:1] in (" ", "\t")):
+                block.append(lines[i].strip())
+                i += 1
+            data[key] = " ".join(part for part in block if part)
+        else:
+            data[key] = _unquote(rest)
+    return data
+
+
+def skill_plugin_name(skill_md):
+    """The plugin a skill belongs to: plugin.json's name, else the folder that holds `skills`, else None."""
+    resolved = Path(skill_md).resolve()
+    for parent in resolved.parents:
+        manifest = parent / ".claude-plugin" / "plugin.json"
+        if manifest.is_file():
+            try:
+                name = json.loads(manifest.read_text(encoding="utf-8")).get("name")
+            except (json.JSONDecodeError, OSError, AttributeError):
+                name = None
+            if name:
+                return str(name)
+    for parent in resolved.parents:
+        if parent.name == "skills" and parent.parent != parent:
+            return parent.parent.name
+    return None
+
+
+def find_skill_files(raw):
+    """SKILL.md files for one input: a file, a skill folder, or a folder tree (tests, fixtures and hidden folders skipped)."""
+    p = Path(raw)
+    if p.is_file():
+        return [p] if p.name == "SKILL.md" else []
+    if not p.is_dir():
+        return []
+    if (p / "SKILL.md").is_file():
+        return [p / "SKILL.md"]
+    found = []
+    for candidate in sorted(p.rglob("SKILL.md")):
+        parts = candidate.relative_to(p).parts[:-1]
+        if any(part.startswith(".") or part in SKILL_SKIP_DIRS for part in parts):
+            continue
+        found.append(candidate)
+    return found
+
+
+def build_skill_command(skill_md, skill_name, description, args):
+    """The thin command that loads one skill. Returns (text, warnings, src_sha)."""
+    warnings = []
+    description = " ".join((description or "").split())
+    if not description:
+        warnings.append(f"description missing for skill '{skill_name}' - wrote a placeholder")
+        description = f"Runs the {skill_name} skill. TODO: write a real description."
+    quoted = _yaml_str(description)
+    if len(quoted) > DESCRIPTION_CAP:
+        while len(quoted) > DESCRIPTION_CAP:
+            description = description[: DESCRIPTION_CAP - (len(quoted) - len(description)) - 1].rstrip()
+            quoted = _yaml_str(description)
+        warnings.append(f"description cut to {DESCRIPTION_CAP} characters (OpenCode's cap)")
+    src_sha = sha256_file(skill_md)
+    text = "\n".join([
+        "---",
+        f"description: {quoted}",
+        "---",
+        "",
+        f"<!-- {GENERATED_MARKER} from {Path(skill_md).as_posix()} (source sha256 {src_sha[:12]}) on {_now()}. "
+        f"Do not edit by hand - edit the skill and re-run sync_commands.py --skill-commands. -->",
+        "",
+        f"Load the `{skill_name}` skill with the skill tool, then follow it for this request:",
+        "",
+        "$ARGUMENTS",
+        "",
+    ])
+    return text, warnings, src_sha
+
+
+def refusal_for(dest, skill_md, manifest):
+    """Why a command may not be written over dest, or None when it is free or ours."""
+    if not dest.exists():
+        return None
+    try:
+        existing = dest.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "it cannot be read"
+    if GENERATED_MARKER not in existing:
+        return f"{dest.as_posix()} exists and was not generated by opencode-sync"
+    entry = manifest.get("generated", {}).get(dest.as_posix())
+    if not entry:
+        return f"{dest.as_posix()} was generated but is not recorded in the manifest"
+    if Path(entry.get("source", "")).resolve() != Path(skill_md).resolve():
+        return f"{dest.as_posix()} was generated from a different source ({entry.get('source')})"
+    return None
+
+
+def run_skill_commands(args, chosen):
+    out_dir = Path(args.out_dir)
+    skills = []
+    for raw in args.inputs:
+        if not Path(raw).exists():
+            print(f"WARN: {raw} not found - skipped", file=sys.stderr)
+            continue
+        skills.extend(find_skill_files(raw))
+    if not skills:
+        print("ERROR: no skills (SKILL.md files) resolved from the inputs", file=sys.stderr)
+        return 1
+
+    entries, by_id = [], {}
+    failures, any_warnings = 0, False
+    for skill_md in skills:
+        fm = read_skill_frontmatter(skill_md.read_text(encoding="utf-8", errors="replace"))
+        skill_name = (fm.get("name") or skill_md.parent.name).strip()
+        if str(fm.get("user-invocable", "")).strip().lower() == "false":
+            print(f"skipped {skill_name}: user-invocable: false, so it gets no slash command")
+            continue
+        cmd_id = skill_command_id(skill_name, skill_plugin_name(skill_md))
+        if cmd_id is None:
+            print(f"REFUSED {skill_md}: the skill name {skill_name!r} has nothing usable for a command id", file=sys.stderr)
+            failures += 1
+            continue
+        entry = (skill_md, skill_name, cmd_id, fm.get("description"))
+        entries.append(entry)
+        by_id.setdefault(cmd_id, []).append(entry)
+
+    manifest = load_manifest(args.manifest)
+    wrote = False
+    for skill_md, skill_name, cmd_id, description in entries:
+        if len(by_id[cmd_id]) > 1:
+            others = ", ".join(e[0].as_posix() for e in by_id[cmd_id])
+            print(f"REFUSED command '{cmd_id}': {len(by_id[cmd_id])} skills map to it ({others})", file=sys.stderr)
+            failures += 1
+            continue
+        dest = out_dir / f"{cmd_id}.md"
+        why = refusal_for(dest, skill_md, manifest)
+        if why:
+            print(f"REFUSED command '{cmd_id}': {why}. Nothing was written for it.", file=sys.stderr)
+            failures += 1
+            continue
+        text, warnings, src_sha = build_skill_command(skill_md, skill_name, description, args)
+        print(f"{skill_md} -> {dest}" + (f"  [{len(warnings)} warning(s)]" if warnings else ""))
+        for w in warnings:
+            print(f"  - {w}")
+        if warnings:
+            any_warnings = True
+        for other in duplicate_command_paths(out_dir, cmd_id):
+            print(
+                f"  - duplicate command '{cmd_id}': also at {other.as_posix()} - "
+                "OpenCode scans both directories, so remove or regenerate the stale copy"
+            )
+            any_warnings = True
+        if not args.dry_run:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            dest.write_text(text, encoding="utf-8")
+            manifest["generated"][dest.as_posix()] = {
+                "source": skill_md.as_posix(),
+                "source_sha256": src_sha,
+                "generated_sha256": sha256_text(text),
+                "generated_at": _now(),
+                "warnings": warnings,
+            }
+            wrote = True
+
+    if wrote:
+        manifest["opencode_version"] = chosen.major
+        Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.manifest).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"manifest updated: {args.manifest}")
+
+    if failures:
+        return 1
+    if any_warnings and args.strict:
+        return 2
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("inputs", nargs="+", help="Claude command .md files, or directories to scan")
+    ap.add_argument("inputs", nargs="+", help="Claude command .md files, or directories to scan "
+                    "(with --skill-commands: SKILL.md files, skill folders or plugin folders)")
+    ap.add_argument("--skill-commands", action="store_true",
+                    help="write one thin command per skill, so each shows in OpenCode's slash menu (off by default)")
     ap.add_argument(
         "--out-dir",
         default=None,
@@ -247,6 +478,9 @@ def main():
     args.model_aliases = dict(MODEL_ALIASES)
     if args.model_map:
         args.model_aliases.update(json.loads(Path(args.model_map).read_text()))
+
+    if args.skill_commands:
+        return run_skill_commands(args, chosen)
 
     files = []
     for raw in args.inputs:
