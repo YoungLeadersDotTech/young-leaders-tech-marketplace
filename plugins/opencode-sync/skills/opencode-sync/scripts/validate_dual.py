@@ -431,6 +431,45 @@ def rules_oc_agent_format(fm, major):
     return f
 
 
+OC_THEME_COLORS = ("primary", "secondary", "accent", "success", "warning", "error", "info")
+_HEX6 = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def rules_oc_agent_values(fm, full):
+    """OC-15: values in an OpenCode agent file that OpenCode refuses to load. `tools` must be an object
+    (tool: true/false), not a comma string or a list, and `color` must be #RRGGBB or a theme name. A Claude
+    source agent legitimately has `tools: Read, Bash`, so this runs on OpenCode output files only."""
+    f = []
+    m = re.search(r"^tools:[ \t]*(.*)$", fm, re.MULTILINE)
+    if m:
+        inline = re.split(r"\s#", m.group(1))[0].strip()
+        if inline:
+            bad = not inline.startswith("{")
+        else:
+            following = next((ln for ln in fm[m.end():].splitlines() if ln.strip()), "")
+            bad = bool(re.match(r"^\s*-\s", following))
+        if bad:
+            f.append(Finding(
+                "FAIL", "OC-15",
+                "tools must be an object such as `tools:` then `  read: true`, not a comma string or a list "
+                "(Claude Code's `tools: Read, Bash` form). OpenCode rejects the file",
+                line_of(full, r"(?m)^tools:"),
+            ))
+    c = re.search(r"^color:[ \t]*(.*)$", fm, re.MULTILINE)
+    if c:
+        raw = c.group(1).strip()
+        quoted = re.match(r"""^(["'])(.*?)\1""", raw)
+        value = quoted.group(2) if quoted else re.split(r"\s#", raw)[0].strip()
+        if value and not (_HEX6.match(value) or value.lower() in OC_THEME_COLORS):
+            f.append(Finding(
+                "FAIL", "OC-15",
+                f"color '{value}' is neither #RRGGBB nor a theme name ({', '.join(OC_THEME_COLORS)}). "
+                "OpenCode rejects the file",
+                line_of(full, r"(?m)^color:"),
+            ))
+    return f
+
+
 def config_format(cfg):
     """v1, v2, mixed or empty, judged on the fields this plugin writes (skills,
     permission(s), mcp). Mirrors ingest_source.config_format."""
@@ -551,6 +590,7 @@ def validate_file(path, kind, target, major=None):
             findings += rules_opencode(str(path), fm, body, text, kind)
             if fm is not None and kind == "oc-agent":
                 findings += rules_oc_agent_format(fm, major)
+                findings += rules_oc_agent_values(fm, text)
         return findings
     if target in ("claude", "both"):
         findings += rules_claude(str(path), fm, body, text, kind)

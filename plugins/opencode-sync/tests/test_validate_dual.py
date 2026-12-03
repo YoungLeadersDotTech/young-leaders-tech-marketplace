@@ -193,6 +193,115 @@ class AgentFormatTests(Tmp):
         self.assertTrue(self.has(f, "OC-03", "WARN"), self.rules(f))
 
 
+def agent_with(*lines):
+    return "---\ndescription: An agent.\nmode: subagent\n" + "\n".join(lines) + "\n---\n\nBody.\n"
+
+
+class HandEditedAgentTests(Tmp):
+    """OC-15: an OpenCode agent file whose `tools` is not an object or whose `color` is not a hex value or
+    theme name fails to load, so it is a FAIL (T-25). Only OpenCode output files are judged."""
+
+    OUT = ".opencode/agents/helper.md"
+    THEME = ("primary", "secondary", "accent", "success", "warning", "error", "info")
+
+    def oc15(self, text, major=2, rel=None, target="both"):
+        f = self.findings(rel or self.OUT, text, major=major, target=target)
+        return [x for x in f if x.rule == "OC-15"]
+
+    def test_tools_written_as_a_comma_string_fails_on_both_versions(self):
+        for major in (1, 2):
+            with self.subTest(major=major):
+                found = self.oc15(agent_with("tools: read, bash"), major=major)
+                self.assertEqual(len(found), 1)
+                self.assertEqual(found[0].sev, "FAIL")
+                self.assertIn("tools", found[0].msg)
+
+    def test_tools_written_as_a_single_word_fails(self):
+        self.assertEqual(len(self.oc15(agent_with("tools: read"))), 1)
+
+    def test_tools_written_as_a_list_fails(self):
+        self.assertEqual(len(self.oc15(agent_with("tools:", "  - read", "  - bash"))), 1)
+
+    def test_tools_written_as_an_object_passes(self):
+        self.assertEqual(self.oc15(agent_with("tools:", "  read: true", "  bash: false")), [])
+        self.assertEqual(self.oc15(agent_with("tools: {read: true, bash: false}")), [])
+
+    def test_an_agent_with_no_tools_or_color_passes(self):
+        self.assertEqual(self.oc15(PLAIN_AGENT), [])
+        self.assertEqual(self.oc15(V2_AGENT), [])
+
+    def test_a_colour_name_that_is_not_a_theme_token_fails(self):
+        for value in ("magenta", "red", "Blue", '"magenta"', "'teal'"):
+            with self.subTest(value=value):
+                found = self.oc15(agent_with(f"color: {value}"))
+                self.assertEqual(len(found), 1)
+                self.assertEqual(found[0].sev, "FAIL")
+                self.assertIn("color", found[0].msg)
+
+    def test_a_hex_value_must_be_six_digits(self):
+        for value in ("#fff", "#12345", "#1234567", "#GG0000", "ff00aa"):
+            with self.subTest(value=value):
+                self.assertEqual(len(self.oc15(agent_with(f'color: "{value}"'))), 1)
+
+    def test_six_digit_hex_passes_in_either_case_quoted_or_not(self):
+        for value in ('"#FF00AA"', "'#ff00aa'", '"#0a0B1c"'):
+            with self.subTest(value=value):
+                self.assertEqual(self.oc15(agent_with(f"color: {value}")), [])
+
+    def test_every_theme_token_passes(self):
+        for token in self.THEME:
+            with self.subTest(token=token):
+                self.assertEqual(self.oc15(agent_with(f"color: {token}")), [])
+
+    def test_a_bad_tools_and_a_bad_colour_are_two_findings(self):
+        found = self.oc15(agent_with("tools: read, bash", "color: magenta"))
+        self.assertEqual(len(found), 2)
+        self.assertEqual(sorted("tools" in x.msg for x in found), [False, True])
+
+    def test_the_finding_carries_the_line_number(self):
+        found = self.oc15(agent_with("color: magenta"))
+        self.assertTrue(found[0].line, "a line number helps find the key")
+
+    def test_a_claude_source_agent_is_never_judged(self):
+        source = "---\nname: helper\ndescription: Source.\ntools: Read, Bash\ncolor: magenta\n---\n\nBody.\n"
+        for major in (1, 2):
+            self.assertEqual(self.oc15(source, major=major, rel="plugin/agents/helper.md"), [])
+
+    def test_commands_are_not_judged(self):
+        cmd = "---\ndescription: c\ncolor: magenta\ntools: read, bash\n---\n\nRun.\n"
+        self.assertEqual(self.oc15(cmd, rel=".opencode/commands/c.md"), [])
+
+    def test_a_claude_only_target_does_not_judge_opencode_files(self):
+        self.assertEqual(self.oc15(agent_with("color: magenta"), target="claude"), [])
+
+    def test_it_applies_when_no_version_is_known(self):
+        self.assertEqual(len(self.oc15(agent_with("color: magenta"), major=None)), 1)
+
+    def test_the_generator_cannot_produce_it(self):
+        """sync_agents copies a fixed set of fields, so a Claude agent with `tools: Read, Bash` and
+        `color: magenta` yields a file that passes OC-15 on both versions."""
+        src = self.root / "plugin" / "agents"
+        src.mkdir(parents=True)
+        (src / "helper.md").write_text(
+            "---\nname: helper\ndescription: Helper.\nmodel: sonnet\ntools: Read, Bash\ncolor: magenta\n---\n\nDo it.\n"
+        )
+        for major in (1, 2):
+            with self.subTest(major=major):
+                out = self.root / f"out{major}"
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT_DIR / "sync_agents.py"), str(src), "--out-dir", str(out),
+                     "--opencode-version", str(major), "--manifest", str(self.root / f"m{major}.json")],
+                    cwd=str(self.root), capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                generated = list(out.glob("*.md"))
+                self.assertEqual(len(generated), 1, result.stdout)
+                text = generated[0].read_text()
+                self.assertNotIn("magenta", text)
+                f = validate_dual.validate_file(generated[0], "oc-agent", "both", major)
+                self.assertEqual([x for x in f if x.rule == "OC-15"], [])
+
+
 class ConfigRuleTests(Tmp):
     def setUp(self):
         super().setUp()

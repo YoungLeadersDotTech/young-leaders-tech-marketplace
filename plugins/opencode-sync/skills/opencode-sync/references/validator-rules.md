@@ -36,12 +36,12 @@ The generators resolve it the same way but never probe the binary.
 |---|---|---|---|---|
 | Shared | SH | both runtimes | 6 | claude, opencode, both |
 | Claude Code | CC | Claude packaging | 4 | claude, both |
-| OpenCode | OC | OpenCode schema | 14 | opencode, both |
+| OpenCode | OC | OpenCode schema | 15 | opencode, both |
 | Translation / drift | TR | Claude to OpenCode portability | 4 | opencode, both |
 
-Automated total: **28 mechanical rules**. Manual-judgement rules add **6 more**
-(MJ family below) for a working inventory of **34**. The Claude-facing surface is
-SH + CC = 10 automated; the OpenCode-facing surface is SH + OC + TR = 24 automated;
+Automated total: **29 mechanical rules**. Manual-judgement rules add **6 more**
+(MJ family below) for a working inventory of **35**. The Claude-facing surface is
+SH + CC = 10 automated; the OpenCode-facing surface is SH + OC + TR = 25 automated;
 they share the 6 SH rules, so 60 percent of the Claude side overlaps the
 OpenCode side. That overlap is why a single canonical source is viable: most of what
 makes a good Claude artifact also makes a good OpenCode one.
@@ -86,6 +86,11 @@ CC-04 is advisory and reported by the manual pass; CC-01 to CC-03 are mechanical
 | OC-12 | WARN | `opencode.json` is in the other version's format from the target: V1 under OpenCode 2 (still read, not native) or V2 under OpenCode 1 (not read). Skipped when no version is known |
 | OC-13 | WARN | A skills folder named in `opencode.json` does not exist (URLs and globs are skipped). Reads `skills.paths` on V1 and the `skills` array on V2 |
 | OC-14 | WARN | A specific `skill` rule comes before a later `skill *` rule that overrides it, so it has no effect: V2 `permissions` are last-match-wins, so a deny must come after the allow-all |
+| OC-15 | FAIL | `oc-agent` file whose `tools` is a comma string or a list instead of an object, or whose `color` is neither `#RRGGBB` nor a theme name (primary, secondary, accent, success, warning, error, info). OpenCode rejects the file. Only OpenCode output files are judged; a Claude source agent legitimately has `tools: Read, Bash` |
+
+OC-15 cannot be produced by the generator: `sync_agents.py` copies a fixed set of fields (name, description,
+model, variant, tools, temperature) and writes the tools as an object on V1 or as `permissions` on V2, so a
+Claude agent with `color: magenta` loses the colour (a test checks both versions). The rule exists for agent files edited by hand in `.opencode/agents`.
 
 OC-04 is the quiet one that matters: OpenCode drops unknown fields without error, so a
 skill leaning on `disable-model-invocation` changes behaviour with no warning unless
@@ -124,7 +129,7 @@ validator cannot decide them reliably, so it does not try.
 ## How the families compose per target
 
 - `--target claude` runs SH + CC (10 automated). Use before shipping a Claude-only artifact.
-- `--target opencode` runs SH + OC + TR (24 automated). Use before generating or trusting an OpenCode copy.
-- `--target both` runs everything (28 automated). Use in CI and before any cross-runtime release.
+- `--target opencode` runs SH + OC + TR (25 automated). Use before generating or trusting an OpenCode copy.
+- `--target both` runs everything (29 automated). Use in CI and before any cross-runtime release.
 
 Exit is non-zero whenever any FAIL is present, so `--target both` doubles as the CI gate.
