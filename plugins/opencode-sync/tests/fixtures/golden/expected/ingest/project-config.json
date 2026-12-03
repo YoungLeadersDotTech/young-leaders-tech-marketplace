@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": [
+      "../plugin-a"
+    ]
+  },
+  "permission": {
+    "skill": {
+      "*": "allow",
+      "ref-skill": "deny"
+    }
+  },
+  "mcp": {
+    "golden-echo": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "golden-echo-mcp"
+      ],
+      "enabled": true
+    }
+  }
+}
