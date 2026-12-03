@@ -29,7 +29,10 @@ OpenCode version (--opencode-version 1|2):
   array (the deny after the allow-all) and mcp.servers with `disabled`. One run
   writes one format, and a config file never ends up with both: a write that would
   mix V1 and V2 fields is refused before anything is written. To move an existing
-  V1 file to V2, pass --convert-config with --opencode-version 2. The version is
+  V1 file to V2, pass --convert-config with --opencode-version 2: the original is first
+  copied beside it as <name>.v1-backup-<UTC time>, and `--revert-config --opencode-json
+  PATH --apply` puts the newest copy back (generated agents and commands are not
+  reverted; re-run with --opencode-version 1 for those). The version is
   passed on to sync_agents.py and sync_commands.py, so agents and commands match.
   v2 is only used when chosen (flag, manifest, or .opencode-sync/config.json);
   having v2 installed does not switch it on.
@@ -42,8 +45,10 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Reuse the validated discovery + classification from validate_dual.py.
@@ -512,6 +517,68 @@ def check_write(existing, major, convert):
                       "Re-run with --opencode-version 2")
 
 
+BACKUP_LABEL = "v1-backup"
+PRE_REVERT_LABEL = "pre-revert"
+
+
+def backup_path(config, now=None, label=BACKUP_LABEL):
+    """A new file name beside `config` for a copy of it: <name>.<label>-<UTC time>. If that name is taken
+    (two runs in one second) a -1, -2 ... suffix is added, so an earlier copy is never overwritten."""
+    now = now or datetime.now(timezone.utc)
+    base = f"{config.name}.{label}-{now.strftime('%Y%m%dT%H%M%SZ')}"
+    candidate, n = config.with_name(base), 0
+    while candidate.exists():
+        n += 1
+        candidate = config.with_name(f"{base}-{n}")
+    return candidate
+
+
+def newest_backup(config):
+    """The most recent <name>.v1-backup-* file beside `config`, or None. Copies of other files are ignored."""
+    pattern = re.compile(re.escape(f"{config.name}.{BACKUP_LABEL}-") + r"(\d{8}T\d{6}Z)(?:-(\d+))?$")
+    found = []
+    if config.parent.is_dir():
+        for path in config.parent.iterdir():
+            match = pattern.match(path.name)
+            if match and path.is_file():
+                found.append(((match.group(1), int(match.group(2) or 0)), path))
+    return max(found)[1] if found else None
+
+
+def revert_config(args):
+    """--revert-config: put the newest backup made by --convert-config back. Previews unless --apply, and
+    saves the file being replaced first. Generated agents and commands are not touched."""
+    if not args.opencode_json:
+        print("ERROR: --revert-config needs --opencode-json PATH, the config file to restore", file=sys.stderr)
+        return 2
+    target = Path(args.opencode_json).expanduser()
+    backup = newest_backup(target)
+    if backup is None:
+        print(f"ERROR: no backup of {target.name} found beside it (looked for {target.name}.{BACKUP_LABEL}-*). "
+              f"A backup is only made when --convert-config converts a V1 file.", file=sys.stderr)
+        return 2
+    if not args.apply:
+        print(f"would restore {target} from {backup.name} (the current file is saved first as "
+              f"{target.name}.{PRE_REVERT_LABEL}-<time>)")
+        print("\n[dry-run] nothing written. Re-run with --apply to restore it.")
+        return 0
+    try:
+        saved = None
+        if target.exists():
+            saved = backup_path(target, label=PRE_REVERT_LABEL)
+            shutil.copy2(target, saved)
+        shutil.copy2(backup, target)
+    except OSError as exc:
+        print(f"ERROR: could not restore {target} from {backup.name} ({exc})", file=sys.stderr)
+        return 2
+    print(f"restored {target} from {backup.name}")
+    if saved:
+        print(f"saved the replaced file as {saved.name}")
+    print("note: generated agents and commands are not reverted. Re-run with --opencode-version 1 "
+          "to regenerate them in the V1 layout.")
+    return 0
+
+
 def skill_name(skill_path):
     return Path(skill_path).parent.name
 
@@ -795,6 +862,9 @@ def main():
     ap.add_argument("--convert-config", action="store_true",
                     help="with --opencode-version 2: convert an existing V1 config file to V2 before merging "
                          "(without it, a V1 file is refused rather than mixed)")
+    ap.add_argument("--revert-config", action="store_true",
+                    help="restore the newest backup that --convert-config made beside --opencode-json "
+                         "(previews unless --apply; needs no source)")
     ap.add_argument("--manifest", default=".opencode-sync/manifest.json",
                     help="drift manifest, read for the recorded OpenCode version and passed to the generators")
     ap.add_argument("--apply", action="store_true", help="write the config and generate agents")
@@ -803,6 +873,8 @@ def main():
                          "(AGENTS.md, or CLAUDE.md, or a new AGENTS.md if neither exists)")
     ap.add_argument("--dry-run", action="store_true", help="preview only (default)")
     args = ap.parse_args()
+    if args.revert_config:
+        return revert_config(args)
     if not args.source and not args.local_path:
         ap.error("provide a source path/URL or --local-path")
 
@@ -958,12 +1030,27 @@ def main():
         print("Nothing was written.", file=sys.stderr)
         return 2
 
+    # Keep the original of every file about to be converted, before anything is written. If a copy cannot
+    # be made, nothing is converted.
+    backups = {}
+    for tk, (action, _message) in actions.items():
+        if action != "convert":
+            continue
+        try:
+            backups[tk] = backup_path(target_paths[tk])
+            shutil.copy2(target_paths[tk], backups[tk])
+        except OSError as exc:
+            print(f"ERROR: could not write a backup of {target_paths[tk]} ({exc}). Nothing was converted.",
+                  file=sys.stderr)
+            return 2
+
     for tk, cfg in fragments.items():
         target = target_paths[tk]
         existing = existing_configs[tk]
         if actions[tk][0] == "convert":
             existing, convert_notes = config_to_v2(existing)
             print(f"convert-config: {target} {actions[tk][1]}")
+            print(f"  backup: {backups[tk]}  (restore with --revert-config --opencode-json {target} --apply)")
             for n in convert_notes:
                 print(f"  - {n}")
         prune_source_entries(existing, tk, target, root, all_units, source_skill_names)

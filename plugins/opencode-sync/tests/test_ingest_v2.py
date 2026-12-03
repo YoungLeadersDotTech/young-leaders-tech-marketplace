@@ -375,5 +375,207 @@ class CliTests(unittest.TestCase):
         self.assertIn("1 or 2", result.stderr)
 
 
+import re  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+
+BACKUP_RE = re.compile(r"opencode\.json\.v1-backup-\d{8}T\d{6}Z(-\d+)?$")
+
+
+class ConvertBackupTests(unittest.TestCase):
+    """--convert-config keeps the original beside the file, and --revert-config puts it back (T-22)."""
+
+    def setUp(self):
+        self._td = tempfile.TemporaryDirectory()
+        self.root = Path(self._td.name).resolve()
+        self.plugin = self.root / "plugin-a"
+        shutil.copytree(PLUGIN_A, self.plugin)
+        self.out = self.root / "out"
+        self.out.mkdir()
+        self.config = self.out / "opencode.json"
+
+    def tearDown(self):
+        self._td.cleanup()
+
+    def _env(self):
+        home = self.root / "home"
+        home.mkdir(exist_ok=True)
+        return dict(os.environ, HOME=str(home))
+
+    def run_cli(self, *extra):
+        return subprocess.run(
+            [
+                sys.executable, str(SCRIPT_DIR / "ingest_source.py"), str(self.plugin),
+                "--local-path", str(self.plugin), "--config-target", "project",
+                "--opencode-json", str(self.config),
+            ] + [str(a) for a in extra],
+            cwd=str(self.root), env=self._env(), capture_output=True, text=True,
+        )
+
+    def run_revert(self, *extra, with_file=True):
+        args = [sys.executable, str(SCRIPT_DIR / "ingest_source.py"), "--revert-config"]
+        if with_file:
+            args += ["--opencode-json", str(self.config)]
+        return subprocess.run(
+            args + [str(a) for a in extra],
+            cwd=str(self.root), env=self._env(), capture_output=True, text=True,
+        )
+
+    def backups(self):
+        return sorted(p for p in self.out.iterdir() if ".v1-backup-" in p.name)
+
+    def write_v1(self):
+        self.config.write_text(json.dumps(V1_SAMPLE, indent=2) + "\n")
+        return self.config.read_bytes()
+
+    def convert(self):
+        result = self.run_cli("--opencode-version", "2", "--convert-config", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    # backup on convert
+
+    def test_convert_writes_a_backup_of_the_original_bytes(self):
+        original = self.write_v1()
+        result = self.convert()
+        found = self.backups()
+        self.assertEqual(len(found), 1, result.stdout)
+        self.assertRegex(found[0].name, BACKUP_RE)
+        self.assertEqual(found[0].read_bytes(), original)
+        self.assertEqual(ingest_source.config_format(json.loads(self.config.read_text())), "v2")
+
+    def test_convert_says_where_the_backup_is(self):
+        self.write_v1()
+        result = self.convert()
+        self.assertIn("backup:", result.stdout)
+        self.assertIn(self.backups()[0].name, result.stdout)
+
+    def test_no_backup_when_nothing_is_converted(self):
+        for extra in ((), ("--opencode-version", "2")):
+            with self.subTest(extra=extra):
+                if self.config.exists():
+                    self.config.unlink()
+                result = self.run_cli(*extra, "--apply")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(self.backups(), [])
+
+    def test_a_dry_run_writes_no_backup_and_changes_nothing(self):
+        original = self.write_v1()
+        result = self.run_cli("--opencode-version", "2", "--convert-config")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.backups(), [])
+        self.assertEqual(self.config.read_bytes(), original)
+
+    def test_a_refused_run_writes_no_backup(self):
+        mixed = dict(V1_SAMPLE, permissions=[])
+        self.config.write_text(json.dumps(mixed, indent=2) + "\n")
+        result = self.run_cli("--opencode-version", "2", "--convert-config", "--apply")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(self.backups(), [])
+
+    def test_the_backup_path_never_overwrites_an_existing_one(self):
+        now = datetime(2026, 12, 3, 23, 0, 0, tzinfo=timezone.utc)
+        first = ingest_source.backup_path(self.config, now)
+        first.write_text("old")
+        second = ingest_source.backup_path(self.config, now)
+        self.assertNotEqual(first, second)
+        self.assertRegex(second.name, BACKUP_RE)
+        second.write_text("also old")
+        self.assertNotIn(ingest_source.backup_path(self.config, now), (first, second))
+
+    def test_if_the_backup_cannot_be_written_nothing_is_converted(self):
+        original = self.write_v1()
+        self.out.chmod(0o500)
+        try:
+            if os.access(self.out, os.W_OK):
+                self.skipTest("cannot make the folder read-only here (running as a user who ignores it)")
+            result = self.run_cli("--opencode-version", "2", "--convert-config", "--apply")
+        finally:
+            self.out.chmod(0o700)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("backup", result.stderr)
+        self.assertEqual(self.config.read_bytes(), original)
+
+    # revert
+
+    def test_revert_needs_a_config_file(self):
+        result = self.run_revert(with_file=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--opencode-json", result.stderr)
+
+    def test_revert_needs_no_source_argument(self):
+        original = self.write_v1()
+        self.convert()
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.config.read_bytes(), original)
+
+    def test_revert_with_no_backup_exits_2_and_says_what_it_looked_for(self):
+        self.write_v1()
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("no backup", result.stderr)
+        self.assertIn("opencode.json.v1-backup-", result.stderr)
+
+    def test_revert_on_a_missing_file_with_no_backup_exits_2(self):
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("no backup", result.stderr)
+
+    def test_revert_without_apply_only_previews(self):
+        self.write_v1()
+        self.convert()
+        converted = self.config.read_bytes()
+        result = self.run_revert()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("would restore", result.stdout)
+        self.assertIn(self.backups()[0].name, result.stdout)
+        self.assertEqual(self.config.read_bytes(), converted)
+
+    def test_revert_apply_restores_the_original_and_keeps_the_backup(self):
+        original = self.write_v1()
+        self.convert()
+        converted = self.config.read_bytes()
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.config.read_bytes(), original)
+        self.assertEqual(ingest_source.config_format(json.loads(self.config.read_text())), "v1")
+        self.assertEqual(len(self.backups()), 1)
+        self.assertEqual(self.backups()[0].read_bytes(), original)
+        saved = [p for p in self.out.iterdir() if ".pre-revert-" in p.name]
+        self.assertEqual(len(saved), 1, "the file being replaced must be saved first")
+        self.assertEqual(saved[0].read_bytes(), converted)
+
+    def test_revert_picks_the_newest_backup(self):
+        self.write_v1()
+        older = self.out / "opencode.json.v1-backup-20260101T000000Z"
+        newer = self.out / "opencode.json.v1-backup-20261201T000000Z"
+        older.write_text('{"which": "older"}\n')
+        newer.write_text('{"which": "newer"}\n')
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(self.config.read_text()), {"which": "newer"})
+
+    def test_revert_ignores_backups_of_other_files(self):
+        self.write_v1()
+        (self.out / "other.json.v1-backup-20261201T000000Z").write_text('{"which": "other"}\n')
+        result = self.run_revert("--apply")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
+    def test_revert_says_generated_agents_and_commands_are_not_reverted(self):
+        self.write_v1()
+        self.convert()
+        result = self.run_revert("--apply")
+        self.assertIn("agents and commands", result.stdout)
+        self.assertIn("--opencode-version 1", result.stdout)
+
+    def test_after_a_revert_a_v1_run_works_again(self):
+        self.write_v1()
+        self.convert()
+        self.assertEqual(self.run_revert("--apply").returncode, 0)
+        result = self.run_cli("--opencode-version", "1", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(ingest_source.config_format(json.loads(self.config.read_text())), "v1")
+
+
 if __name__ == "__main__":
     unittest.main()
