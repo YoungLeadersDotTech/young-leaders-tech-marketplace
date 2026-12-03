@@ -76,7 +76,7 @@ CC-04 is advisory and reported by the manual pass; CC-01 to CC-03 are mechanical
 | OC-02 | FAIL | Agent `mode` is one of primary / subagent / all (if present) |
 | OC-03 | WARN | Agent `model` carries a `provider/model-id` prefix |
 | OC-04 | INFO | Lists skill frontmatter fields OpenCode silently ignores |
-| OC-05 | WARN | Body uses a Claude-only tool with no degradation wording |
+| OC-05 | WARN | Body uses a Claude-only tool with no degradation wording. A marked `opencode-sync:compat-note` block (written by the generators) counts as that wording, whatever its text |
 | OC-06 | WARN | Body stops / aborts when Task* is unavailable instead of degrading to a todowrite checklist (OpenCode-hostile) |
 | OC-07 | FAIL | `oc-agent` file mixes V2 keys (`permissions`, `request`, `system`, `disabled`) with V1 keys (`tools`, `permission`, `temperature`, `maxSteps`, `top_p`). OpenCode 2 reads it as V2 and drops the V1 ones with a log-only warning |
 | OC-08 | WARN | `oc-agent` file is V2 but the target is OpenCode 1, which does not read V2 fields |
@@ -87,6 +87,17 @@ CC-04 is advisory and reported by the manual pass; CC-01 to CC-03 are mechanical
 | OC-13 | WARN | A skills folder named in `opencode.json` does not exist (URLs and globs are skipped). Reads `skills.paths` on V1 and the `skills` array on V2 |
 | OC-14 | WARN | A specific `skill` rule comes before a later `skill *` rule that overrides it, so it has no effect: V2 `permissions` are last-match-wins, so a deny must come after the allow-all |
 | OC-15 | FAIL | `oc-agent` file whose `tools` is a comma string or a list instead of an object, or whose `color` is neither `#RRGGBB` nor a theme name (primary, secondary, accent, success, warning, error, info). OpenCode rejects the file. Only OpenCode output files are judged; a Claude source agent legitimately has `tools: Read, Bash` |
+
+The compatibility note replaces the OC-05 warning with the fix. `sync_agents.py` and `sync_commands.py`
+add a block between `<!-- opencode-sync:compat-note:begin -->` and `<!-- opencode-sync:compat-note:end -->`
+when a body names a distinctive Claude tool (AskUserQuestion, TaskCreate, TaskUpdate, TaskGet, TaskList,
+TodoWrite, WebFetch, WebSearch, ToolSearch, SendMessage and the other tools OpenCode lacks). It lists only the
+names that body uses, maps each to OpenCode's tool, says Task* becomes a flat checklist with no
+`addBlockedBy`, and says to fall back to plain text when a tool is missing. Plain words such as Read, Write,
+Bash and Task never trigger it. `--no-compat-note` leaves it out. It is part of the generated text, so the
+drift manifest's hash covers it: an untouched note is never drift and an edit inside it is a hand edit like
+any other. Before it existed OC-05 was often silenced by accident, because a generated `tools:` block spells
+out `todowrite: false`, which matches the degradation wording pattern; the markers make that explicit.
 
 OC-15 cannot be produced by the generator: `sync_agents.py` copies a fixed set of fields (name, description,
 model, variant, tools, temperature) and writes the tools as an object on V1 or as `permissions` on V2, so a

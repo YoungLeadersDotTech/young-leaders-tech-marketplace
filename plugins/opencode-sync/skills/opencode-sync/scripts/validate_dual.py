@@ -65,6 +65,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import compat_note  # noqa: E402
 import opencode_version  # noqa: E402
 
 KNOWN_CLAUDE_TOOLS = {
@@ -365,7 +366,9 @@ def rules_opencode(path, fm, body, full, kind):
                 ignored.append(fld)
         if ignored:
             f.append(Finding("INFO", "OC-04", "fields OpenCode ignores silently: " + ", ".join(ignored)))
-    mitigated = bool(MITIGATION.search(full))
+    # The generated compatibility note is declared mitigation: its markers count even if the wording
+    # inside is edited, so OC-05 does not depend on the note's words matching MITIGATION.
+    mitigated = bool(MITIGATION.search(full)) or compat_note.BEGIN in full
     for tool in CLAUDE_ONLY_IN_BODY:
         if re.search(rf"\b{tool}\b", body) and not mitigated:
             f.append(Finding("WARN", "OC-05", f"body uses {tool} with no degradation wording for OpenCode", line_of(body, rf"\b{tool}\b")))

@@ -125,8 +125,8 @@ Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-ru
 All writes preview-first. Work on a branch, never commit to main, open a PR.
 
 1. **Skills**: single-source; run `validate_dual.py --target opencode <paths>` and fix-forward portability warnings in the canonical file.
-2. **Agents**: `sync_agents.py --config .opencode-sync/config.json` emits translated files with a GENERATED header. Per-file failures (E3, E4, E5) skip and continue.
-3. **Commands**: `sync_commands.py` emits OpenCode command wrappers from canonical `commands/*.md` files, preserving template bodies and argument placeholders for OpenCode-first slash workflows.
+2. **Agents**: `sync_agents.py --config .opencode-sync/config.json` emits translated files with a GENERATED header. Per-file failures (E3, E4, E5) skip and continue. A body that names Claude tools (AskUserQuestion, TaskCreate, ...) also gets a marked compatibility note mapping them to OpenCode's (`--no-compat-note` omits it; see `references/validator-rules.md`).
+3. **Commands**: `sync_commands.py` emits OpenCode command wrappers from canonical `commands/*.md` files, preserving template bodies and argument placeholders for OpenCode-first slash workflows, with the same compatibility note when the body needs it.
 4. **MCP config**: emit the `opencode.json` `mcp` block, diff-first (MCP runs code).
 5. **Manifest**: `check_drift.py --update`.
 6. **Claude plugin housekeeping**: apply the 4/5-file version rule before the PR.

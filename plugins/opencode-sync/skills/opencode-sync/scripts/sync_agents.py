@@ -18,9 +18,12 @@ What it does:
   3. Translates tool names (Read -> read, AskUserQuestion -> question, ...),
      degrades Task* to todowrite/todoread, drops tools with no equivalent, and
      records every degradation as a warning.
-  4. Writes <out-dir>/<name>.md with a GENERATED header and an optional Runtime
-     notes block, and records source/generated sha256 pairs in the sync manifest
-     for check_drift.py.
+  4. Writes <out-dir>/<name>.md with a GENERATED header, an optional Runtime
+     notes block, and, when the body names Claude tools (AskUserQuestion, TaskCreate,
+     ...), a marked compatibility note that maps them to OpenCode's (compat_note.py;
+     --no-compat-note leaves it out). Records source/generated sha256 pairs in the
+     sync manifest for check_drift.py; the note is inside the hashed text, so it is
+     never drift on its own.
 
 OpenCode version (--opencode-version 1|2):
   v1 (the default) writes the V1 format into .opencode/agent/: a `tools` boolean
@@ -56,6 +59,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import compat_note
 import opencode_version
 
 # ---------------------------------------------------------------------------
@@ -389,6 +393,12 @@ def build_output(source_path, fm, body, args):
         for w in warnings:
             out.append(f"> - {w}")
 
+    # A body that names Claude tools gets a marked note mapping them to OpenCode's (compat_note.py).
+    note = compat_note.note_for(body) if getattr(args, "compat_note", True) else ""
+    if note:
+        out.append("")
+        out.append(note)
+
     out.append("")
     out.append(body.strip())
     out.append("")
@@ -474,6 +484,8 @@ def main():
     ap.add_argument("--model-map", help="JSON file overriding the model alias table")
     ap.add_argument("--manifest", default=".opencode-sync/manifest.json")
     ap.add_argument("--no-annotate", dest="annotate", action="store_false", help="omit the Runtime notes block")
+    ap.add_argument("--no-compat-note", dest="compat_note", action="store_false",
+                    help="omit the compatibility note that maps Claude tool names in the body to OpenCode's")
     ap.add_argument("--dry-run", action="store_true", help="print what would be written, write nothing")
     ap.add_argument("--strict", action="store_true", help="exit 2 if any conversion produced warnings")
     args = ap.parse_args()

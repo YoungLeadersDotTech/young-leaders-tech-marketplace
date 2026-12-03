@@ -44,6 +44,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import compat_note
 import opencode_version
 
 # Directories OpenCode scans for commands. The same name in both is a conflict.
@@ -194,6 +195,11 @@ def build_output(source_path, fm, body, args):
         f"<!-- {GENERATED_MARKER} from {source_path.as_posix()} (source sha256 {src_sha[:12]}) on {_now()}. "
         f"Do not edit by hand - edit the canonical source and re-run sync_commands.py. -->"
     )
+    # A body that names Claude tools gets a marked note mapping them to OpenCode's (compat_note.py).
+    note = compat_note.note_for(body) if getattr(args, "compat_note", True) else ""
+    if note:
+        out.append("")
+        out.append(note)
     out.append("")
     out.append(body.strip())
     out.append("")
@@ -217,6 +223,8 @@ def main():
     ap.add_argument("--provider", default="anthropic", help="provider prefix for bare model ids")
     ap.add_argument("--model-map", help="JSON file overriding the model alias table")
     ap.add_argument("--manifest", default=".opencode-sync/manifest.json")
+    ap.add_argument("--no-compat-note", dest="compat_note", action="store_false",
+                    help="omit the compatibility note that maps Claude tool names in the body to OpenCode's")
     ap.add_argument("--dry-run", action="store_true", help="print what would be written, write nothing")
     ap.add_argument("--strict", action="store_true", help="exit 2 if any conversion produced warnings")
     args = ap.parse_args()
