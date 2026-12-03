@@ -131,6 +131,18 @@ class ResolveVersionTests(unittest.TestCase):
         result = self.resolve(runner=binary_says("1.19.6"))
         self.assertEqual((result.major, result.source), (1, "binary"))
 
+    def test_generators_can_skip_the_binary_probe(self):
+        # Generation stays on v1 unless v2 is chosen explicitly (T-04 decision (a)),
+        # so a machine that happens to run v2 does not change what gets written.
+        result = self.resolve(runner=binary_says("2.4.4"), use_binary=False)
+        self.assertEqual((result.major, result.source), (1, "default"))
+        self.assertEqual(result.warnings, [])
+
+    def test_skipping_the_probe_still_honours_flag_manifest_and_config(self):
+        self.config.write_text(json.dumps({"opencode_version": 2}))
+        result = self.resolve(runner=binary_says("1.19.6"), use_binary=False)
+        self.assertEqual((result.major, result.source), (2, "repo-setting"))
+
     def test_describe_gives_a_one_line_report(self):
         result = self.resolve(flag="2")
         self.assertEqual(result.describe(), "OpenCode target: v2 (from flag)")

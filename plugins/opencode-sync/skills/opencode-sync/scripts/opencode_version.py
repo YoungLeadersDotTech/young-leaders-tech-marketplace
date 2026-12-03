@@ -8,8 +8,13 @@ Resolution order (first one that gives an answer wins):
   1. an explicit flag (--opencode-version 1|2)
   2. the version recorded in the manifest (key "opencode_version")
   3. a repo-level setting in .opencode-sync/config.json (key "opencode_version")
-  4. the local binary (`opencode --version`)
+  4. the local binary (`opencode --version`) - skipped by the generators, see below
   5. v1
+
+The generators (sync_agents.py, sync_commands.py, ingest_source.py) call
+resolve_version(use_binary=False): they only write v2 when it is chosen on
+purpose (steps 1 to 3), so installing OpenCode 2 never changes their output on
+its own. The validator and the drift check use the full order.
 
 A missing or unreadable binary is not an error: the run falls back to v1 and
 carries one warning. A value that is not 1 or 2, or a file that is not valid
@@ -99,8 +104,13 @@ class VersionResult:
         return f"VersionResult(major={self.major}, source={self.source!r}, warnings={self.warnings!r})"
 
 
-def resolve_version(flag=None, manifest_path=None, config_path=None, runner=None, binary="opencode"):
-    """Apply the resolution order above and return a VersionResult."""
+def resolve_version(flag=None, manifest_path=None, config_path=None, runner=None, binary="opencode", use_binary=True):
+    """Apply the resolution order above and return a VersionResult.
+
+    use_binary=False skips step 4. The generators pass it so that v1 stays the
+    output unless v2 is chosen on purpose (flag, manifest or config): a machine
+    that merely has v2 installed must not change what gets written.
+    """
     if flag is not None:
         return VersionResult(parse_major(flag), "flag")
 
@@ -111,6 +121,9 @@ def resolve_version(flag=None, manifest_path=None, config_path=None, runner=None
     from_config = _read_setting(config_path)
     if from_config is not None:
         return VersionResult(from_config, "repo-setting")
+
+    if not use_binary:
+        return VersionResult(1, "default")
 
     probed = probe_binary(binary=binary, runner=runner)
     if probed is not None:
