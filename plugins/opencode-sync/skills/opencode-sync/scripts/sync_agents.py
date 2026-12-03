@@ -22,16 +22,30 @@ What it does:
      notes block, and records source/generated sha256 pairs in the sync manifest
      for check_drift.py.
 
+OpenCode version (--opencode-version 1|2):
+  v1 (the default) writes the V1 format into .opencode/agent/: a `tools` boolean
+  map, `temperature`. v2 writes the V2 format into .opencode/agents/: an ordered
+  `permissions` array of {action, resource, effect}, V2 action names (bash ->
+  shell, task -> subagent, write and edit -> edit), `model` as
+  provider/model#variant, and no `temperature` (V2 sets it on a model variant).
+  A file never mixes the two: OpenCode 2 reads a file with any V2 field as V2 and
+  silently drops its V1 fields (see references/opencode-v2.md). v2 is only used
+  when chosen: by the flag, by the version recorded in the manifest, or by
+  "opencode_version" in .opencode-sync/config.json. Having v2 installed does not
+  switch generation on its own.
+
 Two ways to run:
   Config-driven (the way the SKILL.md Mode B drives it):
     python3 sync_agents.py --config .opencode-sync/config.json [--dry-run] [--strict]
   Direct:
     python3 sync_agents.py path/to/agent.md [more.md ...] \
         [--out-dir .opencode/agent] [--mode subagent|primary|all] \
+        [--opencode-version 1|2] \
         [--provider anthropic] [--manifest .opencode-sync/manifest.json] \
         [--model-map model_map.json] [--no-annotate] [--dry-run] [--strict]
 
-Exit codes: 0 ok | 1 parse or write failure | 2 warnings under --strict
+Exit codes: 0 ok | 1 parse or write failure | 2 warnings under --strict, or a bad
+--opencode-version
 """
 
 import argparse
@@ -41,6 +55,8 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+import opencode_version
 
 # ---------------------------------------------------------------------------
 # Mapping tables - keep in sync with references/tool-translation.md and
@@ -97,6 +113,19 @@ OPENCODE_BUILTINS = [
     "skill", "todowrite", "todoread", "webfetch", "websearch",
     "question", "task", "apply_patch",
 ]
+
+# OpenCode 2 permission actions, in the order they are written. V2 renames and
+# folds some V1 tool names (references/opencode-v2.md): bash -> shell,
+# task -> subagent, and write, apply_patch -> edit (one action covers all edits).
+V2_BUILTINS = [
+    "shell", "edit", "read", "grep", "glob", "list",
+    "skill", "todowrite", "todoread", "webfetch", "websearch",
+    "question", "subagent",
+]
+V1_TO_V2_ACTION = {"bash": "shell", "task": "subagent"}
+
+# Directories OpenCode scans for agents. The same ID in two of them is a conflict.
+AGENT_DIRS = ("agent", "agents", "mode", "modes")
 
 # Claude model aliases / short ids -> OpenCode provider/model-id.
 # VERIFY against models.dev - these go stale. Override with --model-map or config.
@@ -248,9 +277,57 @@ def convert_tools(tool_list):
     return enabled, warnings, mcp
 
 
+def to_v2_permissions(enabled):
+    """Turn the enabled V1 tool names into ordered V2 (action, effect) rules.
+
+    Returns (rules, warnings). Every V2 builtin gets one rule: allowed if its V1
+    tool is enabled, denied otherwise. V2 has one `edit` action for what V1 split
+    into edit, write and apply_patch, so `edit` is allowed only when both edit
+    and write were enabled. When only one was, it is denied (least privilege)
+    and the warning says why.
+    """
+    warnings = []
+    allowed = {V1_TO_V2_ACTION.get(name, name) for name in enabled}
+    can_edit = "edit" in enabled and "write" in enabled
+    allowed.discard("edit")
+    allowed.discard("write")
+    allowed.discard("apply_patch")
+    if can_edit:
+        allowed.add("edit")
+    elif "edit" in enabled or "write" in enabled:
+        only = "edit" if "edit" in enabled else "write"
+        other = "write" if only == "edit" else "edit"
+        warnings.append(
+            f"OpenCode 2 has one edit action for edit, write and patch - only {only} was allowed "
+            f"(not {other}), so edit is denied; allow both in the source to keep it"
+        )
+    rules = [(action, "allow" if action in allowed else "deny") for action in V2_BUILTINS]
+    return rules, warnings
+
+
+def default_agent_out_dir(major):
+    """Where agent files go when --out-dir is not given."""
+    return ".opencode/agents" if major == 2 else ".opencode/agent"
+
+
+def duplicate_agent_paths(out_dir, name):
+    """Other agent directories next to out_dir that already hold <name>.md."""
+    out = Path(out_dir)
+    found = []
+    for d in AGENT_DIRS:
+        sibling = out.parent / d
+        if sibling.name == out.name:
+            continue
+        candidate = sibling / f"{name}.md"
+        if candidate.exists():
+            found.append(candidate)
+    return found
+
+
 def build_output(source_path, fm, body, args):
     name = (fm.get("name") or source_path.stem).strip()
     description = fm.get("description", "").strip()
+    major = getattr(args, "opencode_version", 1)
     warnings = []
     if not description:
         warnings.append("description missing - OpenCode REQUIRES description; inserted a placeholder (E4)")
@@ -259,22 +336,42 @@ def build_output(source_path, fm, body, args):
     model, model_warn = map_model(fm.get("model"), args.provider, args.model_aliases)
     if model_warn:
         warnings.append(model_warn)
+    if major == 2:
+        variant = (fm.get("variant") or "").strip()
+        if variant and model:
+            model = f"{model}#{variant}"
+        elif variant:
+            warnings.append(f"variant '{variant}' has no model to join to - dropped")
 
     tool_list = coerce_tools(fm.get("tools"))
     tools_block_lines = []
     if tool_list:
         enabled, tool_warnings, _mcp = convert_tools(tool_list)
         warnings.extend(tool_warnings)
-        tools_block_lines.append("tools:")
-        for oc in OPENCODE_BUILTINS:
-            tools_block_lines.append(f"  {oc}: {'true' if oc in enabled else 'false'}")
+        if major == 2:
+            rules, perm_warnings = to_v2_permissions(enabled)
+            warnings.extend(perm_warnings)
+            tools_block_lines.append("permissions:")
+            for action, effect in rules:
+                tools_block_lines.append(f"  - action: {action}")
+                tools_block_lines.append('    resource: "*"')
+                tools_block_lines.append(f"    effect: {effect}")
+        else:
+            tools_block_lines.append("tools:")
+            for oc in OPENCODE_BUILTINS:
+                tools_block_lines.append(f"  {oc}: {'true' if oc in enabled else 'false'}")
 
     out = ["---", f"description: {_yaml_str(description)}", f"mode: {args.mode}"]
     if model:
         out.append(f"model: {model}")
     temp = fm.get("temperature")
     if temp:
-        out.append(f"temperature: {temp}")
+        if major == 2:
+            warnings.append(
+                "temperature has no field in a V2 agent file - set it on a model variant in opencode.json; dropped"
+            )
+        else:
+            out.append(f"temperature: {temp}")
     out.extend(tools_block_lines)
     out.append("---")
 
@@ -361,7 +458,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("inputs", nargs="*", help="Claude Code agent .md files, or directories to scan")
     ap.add_argument("--config", help="read inputs/out-dir/mode/model_map from this JSON config (Mode B)")
-    ap.add_argument("--out-dir", default=".opencode/agent", help="output directory (default: .opencode/agent)")
+    ap.add_argument(
+        "--out-dir",
+        default=None,
+        help="output directory (default: .opencode/agent for v1, .opencode/agents for v2)",
+    )
+    ap.add_argument(
+        "--opencode-version",
+        default=None,
+        help="OpenCode major version to write for: 1 or 2 (default: the manifest, then "
+        ".opencode-sync/config.json, then 1)",
+    )
     ap.add_argument("--mode", default="subagent", choices=["subagent", "primary", "all"])
     ap.add_argument("--provider", default="anthropic", help="provider prefix for bare model ids")
     ap.add_argument("--model-map", help="JSON file overriding the model alias table")
@@ -375,9 +482,25 @@ def main():
     if args.model_map:
         args.model_aliases.update(json.loads(Path(args.model_map).read_text()))
 
+    config_path = args.config or (Path(args.manifest).parent / "config.json")
+    try:
+        chosen = opencode_version.resolve_version(
+            flag=args.opencode_version,
+            manifest_path=args.manifest,
+            config_path=config_path,
+            use_binary=False,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    args.opencode_version = chosen.major
+    print(chosen.describe(), file=sys.stderr)
+
     if args.config:
         if apply_config(args) is None:
             return 1
+    if args.out_dir is None:
+        args.out_dir = default_agent_out_dir(chosen.major)
     if not args.inputs:
         print("ERROR: no inputs (pass agent files/dirs, or --config)", file=sys.stderr)
         return 1
@@ -416,6 +539,12 @@ def main():
             print(f"  - {w}")
         if warnings:
             any_warnings = True
+        for other in duplicate_agent_paths(out_dir, name):
+            print(
+                f"  - duplicate agent ID '{name}': also at {other.as_posix()} - "
+                "OpenCode scans both directories, so remove or regenerate the stale copy"
+            )
+            any_warnings = True
 
         if not args.dry_run:
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -429,6 +558,7 @@ def main():
             }
 
     if not args.dry_run and files:
+        manifest["opencode_version"] = chosen.major
         Path(args.manifest).parent.mkdir(parents=True, exist_ok=True)
         Path(args.manifest).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         print(f"manifest updated: {args.manifest}")
