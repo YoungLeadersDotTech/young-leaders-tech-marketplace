@@ -23,10 +23,22 @@ Config routing:
   --wire-memory                          add an `instructions` array so OpenCode auto-loads memory
   --opencode-json PATH                   explicit single config file
 
-Exit: 0 ok | 2 bad args / nothing found | 3 url not found locally (caller should ask)
+OpenCode version (--opencode-version 1|2):
+  v1 (the default) writes the V1 config: skills.paths, permission.skill, flat mcp.
+  v2 writes the V2 config instead: a flat `skills` array, an ordered `permissions`
+  array (the deny after the allow-all) and mcp.servers with `disabled`. One run
+  writes one format, and a config file never ends up with both: a write that would
+  mix V1 and V2 fields is refused before anything is written. To move an existing
+  V1 file to V2, pass --convert-config with --opencode-version 2. The version is
+  passed on to sync_agents.py and sync_commands.py, so agents and commands match.
+  v2 is only used when chosen (flag, manifest, or .opencode-sync/config.json);
+  having v2 installed does not switch it on.
+
+Exit: 0 ok | 2 bad args / nothing found / refused to mix formats | 3 url not found locally (caller should ask)
 """
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -36,6 +48,8 @@ from pathlib import Path
 
 # Reuse the validated discovery + classification from validate_dual.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import opencode_version  # noqa: E402
+
 try:
     from validate_dual import discover, split_frontmatter, fm_get
 except Exception as e:  # pragma: no cover - import guard
@@ -357,6 +371,147 @@ def to_opencode_mcp(servers):
     return out
 
 
+# ---------------------------------------------------------------------------
+# OpenCode 2 config. Fragments are built V1-shaped and converted here, so v1
+# output cannot change by accident. See references/opencode-v2.md.
+# ---------------------------------------------------------------------------
+
+_OAUTH_V1_TO_V2 = {
+    "clientId": "client_id",
+    "clientSecret": "client_secret",
+    "callbackPort": "callback_port",
+    "redirectUri": "redirect_uri",
+}
+
+# V1 permission keys that V2 renames or folds into another action.
+_PERMISSION_ACTIONS = {
+    "bash": "shell",
+    "task": "subagent",
+    "write": "edit",
+    "patch": "edit",
+    "apply_patch": "edit",
+}
+
+# Top-level V1 keys config_to_v2 does not convert (it only touches skills,
+# permission and mcp). They are kept as they are and reported.
+_V1_KEYS_LEFT_ALONE = ("agent", "mode", "command", "plugin", "tools")
+
+# Keys that mark mcp as V2 (anything else under mcp is a V1 server name).
+_V2_MCP_KEYS = ("servers", "timeout")
+
+
+def server_to_v2(server):
+    """One V1 mcp server entry -> V2: `enabled` becomes the inverse `disabled`, a
+    single `timeout` splits into `catalog` and `execution`, OAuth fields go snake case."""
+    out = {}
+    for key, value in server.items():
+        if key == "enabled":
+            continue
+        if key == "timeout" and isinstance(value, int) and not isinstance(value, bool):
+            out["timeout"] = {"catalog": value, "execution": value}
+        elif key == "oauth" and isinstance(value, dict):
+            out["oauth"] = {_OAUTH_V1_TO_V2.get(k, k): v for k, v in value.items()}
+        else:
+            out[key] = copy.deepcopy(value)
+    if "enabled" in server:
+        out["disabled"] = not server["enabled"]
+    return out
+
+
+def permission_to_rules(permission):
+    """V1 `permission` map -> (ordered V2 rules, notes)."""
+    rules, notes, seen = [], [], {}
+    for tool, value in permission.items():
+        action = _PERMISSION_ACTIONS.get(tool, tool)
+        if isinstance(value, str):
+            entries = [("*", value)]
+        elif isinstance(value, dict):
+            entries = list(value.items())
+        else:
+            notes.append(f"permission.{tool} has a value this converter does not understand - left out")
+            continue
+        for resource, effect in entries:
+            previous = seen.get((action, resource))
+            if previous and previous[1] != effect:
+                notes.append(
+                    f"{tool} and {previous[0]} both become the V2 {action} action with different "
+                    f"effects - the later rule wins"
+                )
+            seen[(action, resource)] = (tool, effect)
+            rules.append({"action": action, "resource": resource, "effect": effect})
+    return rules, notes
+
+
+def config_to_v2(cfg):
+    """Convert the parts of a V1 config this plugin writes (skills, permission, mcp)
+    to V2. Everything else is copied as it is. Returns (converted, notes). Input
+    that is already V2 comes back unchanged."""
+    out, notes = {}, []
+    for key, value in cfg.items():
+        if key == "skills" and isinstance(value, dict):
+            out["skills"] = list(value.get("paths") or []) + list(value.get("urls") or [])
+        elif key == "permission" and isinstance(value, dict):
+            rules, rule_notes = permission_to_rules(value)
+            out["permissions"] = rules
+            notes.extend(rule_notes)
+        elif key == "mcp" and isinstance(value, dict) and any(k not in _V2_MCP_KEYS for k in value):
+            out["mcp"] = {
+                "servers": {n: server_to_v2(s) for n, s in value.items() if isinstance(s, dict)}
+            }
+        else:
+            out[key] = copy.deepcopy(value)
+    left = [k for k in _V1_KEYS_LEFT_ALONE if k in cfg]
+    if left:
+        notes.append(
+            "left as V1 (convert by hand, see references/opencode-v2.md): " + ", ".join(left)
+        )
+    return out, notes
+
+
+def config_format(cfg):
+    """Which format the fields this plugin writes are in: v1, v2, mixed or empty."""
+    v1 = v2 = False
+    skills = cfg.get("skills")
+    if isinstance(skills, dict):
+        v1 = True
+    elif isinstance(skills, list):
+        v2 = True
+    if "permission" in cfg:
+        v1 = True
+    if "permissions" in cfg:
+        v2 = True
+    mcp = cfg.get("mcp")
+    if isinstance(mcp, dict):
+        if any(k not in _V2_MCP_KEYS for k in mcp):
+            v1 = True
+        if any(k in _V2_MCP_KEYS for k in mcp):
+            v2 = True
+    if v1 and v2:
+        return "mixed"
+    return "v1" if v1 else "v2" if v2 else "empty"
+
+
+def check_write(existing, major, convert):
+    """Decide whether this run may write into an existing config.
+
+    Returns (action, message): action is ok, convert or refuse. A file must stay
+    in one format, so a write that would mix V1 and V2 fields is refused.
+    """
+    fmt = config_format(existing)
+    if fmt in ("empty", f"v{major}"):
+        return "ok", ""
+    if fmt == "mixed":
+        return "refuse", ("is a mixed config: it has both V1 and V2 fields. Fix it by hand first so it is "
+                          "one format (see references/opencode-v2.md)")
+    if major == 2:
+        if convert:
+            return "convert", "is a V1 config - converting its skills, permission and mcp to V2 first"
+        return "refuse", ("is a V1 config, and writing V2 into it would mix the two formats. "
+                          "Re-run with --convert-config to convert it, or with --opencode-version 1")
+    return "refuse", ("is a V2 config, and writing V1 into it would mix the two formats. "
+                      "Re-run with --opencode-version 2")
+
+
 def skill_name(skill_path):
     return Path(skill_path).parent.name
 
@@ -432,9 +587,46 @@ def route(plugin_name, args):
     return {args.config_target}
 
 
-def merge_opencode(existing, cfg):
-    """Merge a config fragment into an opencode.json dict: union skills.paths,
-    merge permission.skill (deny wins), add new mcp entries."""
+def _merge_v2(existing, cfg):
+    """Merge a V2-shaped fragment into a V2 (or empty) config dict."""
+    existing.setdefault("$schema", "https://opencode.ai/config.json")
+    if "skills" in cfg:
+        current = existing.get("skills")
+        current = current if isinstance(current, list) else []
+        existing["skills"] = list(dict.fromkeys([*current, *cfg["skills"]]))
+    if "instructions" in cfg:
+        existing["instructions"] = list(dict.fromkeys([*(existing.get("instructions") or []), *cfg["instructions"]]))
+    if "permissions" in cfg:
+        ours = cfg["permissions"]
+        ours_keys = {(r["action"], r["resource"]) for r in ours}
+        kept = [r for r in (existing.get("permissions") or [])
+                if (r.get("action"), r.get("resource")) not in ours_keys]
+        allow_all = [r for r in ours if r["resource"] == "*"]
+        specific = [r for r in ours if r["resource"] != "*"]
+        # Last matching rule wins. Our allow-all goes before every existing skill
+        # rule so it cannot override a deny someone else wrote; our denies go last.
+        at = next((i for i, r in enumerate(kept) if r.get("action") == "skill"), len(kept))
+        kept[at:at] = allow_all
+        kept.extend(specific)
+        existing["permissions"] = kept
+    if "mcp" in cfg:
+        mcp = existing.setdefault("mcp", {})
+        servers = mcp.setdefault("servers", {})
+        for name, server in (cfg["mcp"].get("servers") or {}).items():
+            servers.setdefault(name, server)
+    return existing
+
+
+def merge_opencode(existing, cfg, major=1):
+    """Merge a V1-shaped config fragment into an opencode.json dict.
+
+    v1 (default): union skills.paths, merge permission.skill (deny wins), add new
+    mcp entries. v2: the fragment is converted with config_to_v2 and merged into
+    a V2 file: flat skills array, ordered permissions, mcp.servers. The caller
+    must not pass a file in the other format (see check_write)."""
+    if major == 2:
+        converted, _notes = config_to_v2(cfg)
+        return _merge_v2(existing, converted)
     existing.setdefault("$schema", "https://opencode.ai/config.json")
     if "skills" in cfg:
         sk = existing.setdefault("skills", {})
@@ -461,24 +653,34 @@ def prune_source_entries(existing, target_kind, target_path, source_root, all_un
     but wrong for re-running ingest on the same source with a stricter Claude enablement
     filter. In that case, paths for previously enabled plugins would linger forever.
     """
-    skills = existing.get("skills") or {}
-    old_paths = list(skills.get("paths") or [])
-    if old_paths:
-        managed = {_norm(sk) for _name, sk in all_units}
-        kept = []
-        for raw in old_paths:
-            resolved = Path(raw)
-            if not resolved.is_absolute():
-                resolved = (target_path.parent / resolved).resolve()
-            if _norm(resolved) in managed:
-                continue
-            kept.append(raw)
-        skills["paths"] = kept
+    managed = {_norm(sk) for _name, sk in all_units}
+
+    def is_managed(raw):
+        resolved = Path(raw)
+        if not resolved.is_absolute():
+            resolved = (target_path.parent / resolved).resolve()
+        return _norm(resolved) in managed
+
+    if isinstance(existing.get("skills"), list):
+        # V2: one flat array. URLs never match a managed folder, so they stay.
+        existing["skills"] = [s for s in existing["skills"] if not (isinstance(s, str) and is_managed(s))]
+    else:
+        skills = existing.get("skills") or {}
+        old_paths = list(skills.get("paths") or [])
+        if old_paths:
+            skills["paths"] = [raw for raw in old_paths if not is_managed(raw)]
 
     perm = ((existing.get("permission") or {}).get("skill") or {})
     for name in source_skill_names:
         if name != "*":
             perm.pop(name, None)
+
+    if isinstance(existing.get("permissions"), list):
+        names = {n for n in source_skill_names if n != "*"}
+        existing["permissions"] = [
+            r for r in existing["permissions"]
+            if not (r.get("action") == "skill" and r.get("resource") in names)
+        ]
 
 
 def _load_json(path):
@@ -530,20 +732,28 @@ def filter_units_by_enablement(units, enabled, disabled):
     return list(units)
 
 
-def default_agent_out_dir(target_keys, explicit_out_dir):
+def default_agent_out_dir(target_keys, explicit_out_dir, major=1):
     if explicit_out_dir:
         return explicit_out_dir
+    name = "agents" if major == 2 else "agent"
     if "global" in target_keys:
-        return str(Path.home() / ".config" / "opencode" / "agent")
-    return ".opencode/agent"
+        return str(Path.home() / ".config" / "opencode" / name)
+    return f".opencode/{name}"
 
 
-def default_command_out_dir(target_keys, explicit_out_dir):
+def default_command_out_dir(target_keys, explicit_out_dir, major=1):
     if explicit_out_dir:
         return explicit_out_dir
+    name = "commands" if major == 2 else "command"
     if "global" in target_keys:
-        return str(Path.home() / ".config" / "opencode" / "command")
-    return ".opencode/command"
+        return str(Path.home() / ".config" / "opencode" / name)
+    return f".opencode/{name}"
+
+
+def _manifest_args(args):
+    """Pass --manifest on to the generators only when it is not the shared default."""
+    default = ".opencode-sync/manifest.json"
+    return [] if args.manifest == default else ["--manifest", args.manifest]
 
 
 def wire_memory_instructions(root):
@@ -576,9 +786,17 @@ def main():
                          "(AGENTS.md + ~/.claude/memory/memory.md), replacing the Claude SessionStart hook")
     ap.add_argument("--opencode-json", help="explicit single config file (use with --config-target global or project)")
     ap.add_argument("--opencode-agent-dir",
-                    help="output directory for generated agents (default: ~/.config/opencode/agent when any global target is used, otherwise .opencode/agent)")
+                    help="output directory for generated agents (default: ~/.config/opencode/agent when any global target is used, otherwise .opencode/agent; agents instead of agent on v2)")
     ap.add_argument("--opencode-command-dir",
-                    help="output directory for generated commands (default: ~/.config/opencode/command when any global target is used, otherwise .opencode/command)")
+                    help="output directory for generated commands (default: ~/.config/opencode/command when any global target is used, otherwise .opencode/command; commands instead of command on v2)")
+    ap.add_argument("--opencode-version", default=None,
+                    help="OpenCode major version to write for: 1 or 2 (default: the manifest, then "
+                         ".opencode-sync/config.json, then 1)")
+    ap.add_argument("--convert-config", action="store_true",
+                    help="with --opencode-version 2: convert an existing V1 config file to V2 before merging "
+                         "(without it, a V1 file is refused rather than mixed)")
+    ap.add_argument("--manifest", default=".opencode-sync/manifest.json",
+                    help="drift manifest, read for the recorded OpenCode version and passed to the generators")
     ap.add_argument("--apply", action="store_true", help="write the config and generate agents")
     ap.add_argument("--add-resolution-block", action="store_true",
                     help="add the ${CLAUDE_PLUGIN_ROOT}/plugin:skill resolution block to the rules file "
@@ -587,6 +805,19 @@ def main():
     args = ap.parse_args()
     if not args.source and not args.local_path:
         ap.error("provide a source path/URL or --local-path")
+
+    try:
+        chosen = opencode_version.resolve_version(
+            flag=args.opencode_version,
+            manifest_path=args.manifest,
+            config_path=Path(args.manifest).parent / "config.json",
+            use_binary=False,
+        )
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
+    major = chosen.major
+    print(chosen.describe(), file=sys.stderr)
 
     root, note = resolve_source(args)
     kind = detect_type(root)
@@ -669,10 +900,8 @@ def main():
         print(f"respect-claude-settings: {len(repo_mcp)} repo-scope MCP server(s) -> project only "
               f"({', '.join(sorted(repo_mcp))})")
 
-    agent_out_dir = default_agent_out_dir(target_keys or {args.config_target}, args.opencode_agent_dir)
-    command_out_dir = default_command_out_dir(target_keys or {args.config_target}, args.opencode_command_dir)
-
-    agent_out_dir = default_agent_out_dir(target_keys or {args.config_target}, args.opencode_agent_dir)
+    agent_out_dir = default_agent_out_dir(target_keys or {args.config_target}, args.opencode_agent_dir, major)
+    command_out_dir = default_command_out_dir(target_keys or {args.config_target}, args.opencode_command_dir, major)
 
     print(f"source: {root}  ({kind})")
     print(f"resolve: {note}")
@@ -698,13 +927,12 @@ def main():
         print("  resolution block: ABSENT - pass --add-resolution-block to add it")
     for tk, cfg in fragments.items():
         print(f"\n--- {tk} config -> {target_paths[tk]} ---")
-        print(json.dumps(cfg, indent=2))
+        print(json.dumps(config_to_v2(cfg)[0] if major == 2 else cfg, indent=2))
 
-    if not args.apply:
-        print("\n[dry-run] nothing written. Re-run with --apply to write the config(s) and generate agents.")
-        return 0
-
-    for tk, cfg in fragments.items():
+    # Read each existing config once and decide, before anything is written, whether
+    # this run may write into it. A file must stay in one format.
+    existing_configs, actions = {}, {}
+    for tk in fragments:
         target = target_paths[tk]
         existing = {}
         if target.exists():
@@ -712,8 +940,34 @@ def main():
                 existing = json.loads(target.read_text())
             except json.JSONDecodeError:
                 print(f"WARN: {target} is not valid JSON - writing a fresh file", file=sys.stderr)
+        existing_configs[tk] = existing
+        actions[tk] = check_write(existing, major, args.convert_config)
+
+    if not args.apply:
+        for tk, (action, message) in actions.items():
+            if action != "ok":
+                verb = "would convert" if action == "convert" else "would refuse"
+                print(f"\nconfig check: {verb} - {target_paths[tk]} {message}")
+        print("\n[dry-run] nothing written. Re-run with --apply to write the config(s) and generate agents.")
+        return 0
+
+    refused = [(tk, message) for tk, (action, message) in actions.items() if action == "refuse"]
+    if refused:
+        for tk, message in refused:
+            print(f"ERROR: {target_paths[tk]} {message}", file=sys.stderr)
+        print("Nothing was written.", file=sys.stderr)
+        return 2
+
+    for tk, cfg in fragments.items():
+        target = target_paths[tk]
+        existing = existing_configs[tk]
+        if actions[tk][0] == "convert":
+            existing, convert_notes = config_to_v2(existing)
+            print(f"convert-config: {target} {actions[tk][1]}")
+            for n in convert_notes:
+                print(f"  - {n}")
         prune_source_entries(existing, tk, target, root, all_units, source_skill_names)
-        merge_opencode(existing, cfg)
+        merge_opencode(existing, cfg, major)
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
@@ -728,14 +982,16 @@ def main():
     if disc["agents"]:
         agent_dirs = sorted({str(Path(a).parent) for a in disc["agents"]})
         cmd = [sys.executable, str(Path(__file__).resolve().parent / "sync_agents.py"),
-               *agent_dirs, "--out-dir", agent_out_dir]
+               *agent_dirs, "--out-dir", agent_out_dir, "--opencode-version", str(major),
+               *_manifest_args(args)]
         print("generating agents: " + " ".join(cmd))
         subprocess.run(cmd)
 
     if disc["commands"]:
         command_dirs = sorted({str(Path(c).parent) for c in disc["commands"]})
         cmd = [sys.executable, str(Path(__file__).resolve().parent / "sync_commands.py"),
-               *command_dirs, "--out-dir", command_out_dir]
+               *command_dirs, "--out-dir", command_out_dir, "--opencode-version", str(major),
+               *_manifest_args(args)]
         print("generating commands: " + " ".join(cmd))
         subprocess.run(cmd)
 

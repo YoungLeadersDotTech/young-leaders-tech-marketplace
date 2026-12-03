@@ -212,7 +212,7 @@ class MergeV2Tests(unittest.TestCase):
 class PruneV2Tests(unittest.TestCase):
     def test_prunes_this_sources_entries_from_a_v2_file(self):
         with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
+            root = Path(td).resolve()  # /var is a symlink to /private/var on macOS
             target = root / "opencode.json"
             managed = root / "plugin-a"
             managed.mkdir()

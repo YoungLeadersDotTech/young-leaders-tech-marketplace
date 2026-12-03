@@ -39,7 +39,7 @@ rules file: none - would create AGENTS.md
   }
 }
 wrote project config: <TMP>/out/opencode.json
-generating agents: <PYTHON> <SCRIPTS>/sync_agents.py <TMP>/plugin-a/agents --out-dir <TMP>/out/agent
-generating commands: <PYTHON> <SCRIPTS>/sync_commands.py <TMP>/plugin-a/commands --out-dir <TMP>/out/command
+generating agents: <PYTHON> <SCRIPTS>/sync_agents.py <TMP>/plugin-a/agents --out-dir <TMP>/out/agent --opencode-version 1
+generating commands: <PYTHON> <SCRIPTS>/sync_commands.py <TMP>/plugin-a/commands --out-dir <TMP>/out/command --opencode-version 1
 
 Next: open OpenCode and run /skills to verify exposure.
