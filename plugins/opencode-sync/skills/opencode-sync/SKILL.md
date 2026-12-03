@@ -36,7 +36,7 @@ Keeps one canonical source of truth (skills, agents, commands, MCP config, rules
 
 ```python
 t0 = TaskCreate("Phase 0: Pre-Flight checks")
-t1 = TaskCreate("Phase 1: Mode selection (Ingest / Sync / Validate / Drift / Setup)")
+t1 = TaskCreate("Phase 1: Mode selection (Ingest / Sync / Validate / Drift / Setup / Doctor)")
 t2 = TaskCreate("Phase 2: Execute selected mode")
 t3 = TaskCreate("Phase 3: Report, ledger, commit")
 
@@ -104,14 +104,14 @@ The model map MUST be verified against the live models.dev registry on first run
 
 ## Phase 1: Mode Selection
 
-There are five modes: Ingest, Sync, Validate, Drift, and Setup. Skip this phase when a Happy Path trigger already names one (for example "ingest this marketplace", "is this repo opencode-ready", "check drift"). Otherwise ask (AskUserQuestion, these 4 options; plain-text lettered fallback on OpenCode):
+There are six modes: Ingest, Sync, Validate, Drift, Setup, and Doctor. Skip this phase when a Happy Path trigger already names one (for example "ingest this marketplace", "is this repo opencode-ready", "check drift", "run the doctor"). Otherwise ask (AskUserQuestion, these 4 options; plain-text lettered fallback on OpenCode):
 
 - **(A) Ingest** - onboard a marketplace, plugin, or repo (local path or URL): discover its skills/agents/commands/MCP and emit the OpenCode config that makes them work
 - **(B) Sync** - generate OpenCode artifacts from canonical sources and update the manifest
 - **(C) Validate** - run the dual-runtime rule set against skills and agents
 - **(D) Drift status** - compare manifest hashes, report stale or hand-edited generated files
 
-Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-run step of ingesting your own repo, or name "setup" to run it on its own.
+Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-run step of ingesting your own repo, or name "setup" to run it on its own. Mode F (Doctor - one read-only health report) is not in the four options above: name "doctor" or ask "is my OpenCode setup healthy".
 
 ## Mode A: Setup
 
@@ -143,6 +143,10 @@ Point the assessor at a file, plugin, repo, or `.claude` tree. It discovers SKIL
 ## Mode D: Drift Status
 
 `python3 scripts/check_drift.py --check` compares hashes against the manifest: CANONICAL_CHANGED (re-sync), GENERATED_EDITED (canonical wins; regenerate or back-port, E8), MISSING (regenerate). CI wiring runs the same `--check`.
+
+## Mode F: Doctor
+
+`python3 scripts/doctor.py [--config opencode.json] [--manifest .opencode-sync/manifest.json] [--opencode-version 1|2] [--no-binary]` prints one report with four headings: Version (which OpenCode major applies and where that came from), Config (v1, v2, mixed, empty or unreadable), Validator (`validate_dual` findings for `opencode.json` and every generated agent and command the manifest tracks) and Drift (the `check_drift` result). It is read-only and calls the other scripts rather than copying them. It exits 1 on a validator FAIL, a drifted or duplicated generated file, or a mixed-format `opencode.json`; warnings are printed but do not fail it, so a V1 config under OpenCode 2 (still read, just not native) stays healthy. Exit 2 means a bad version or an unreadable manifest. Pass `--no-binary` in CI to skip the `opencode --version` probe. It does not run the skill registration check in ai-os-personal, which lives in that repo.
 
 ## Mode E: Ingest a source
 
@@ -191,3 +195,4 @@ Prompt-box autocomplete note: skills show under `/skills`, but if the user wants
 - `references/memory-wiring.md` - what `--wire-memory` reproduces from memory-os, and what it does not
 - `scripts/ingest_source.py` - Mode E: resolve a source, discover, emit OpenCode config
 - `scripts/sync_agents.py`, `scripts/sync_commands.py`, `scripts/validate_dual.py`, `scripts/check_drift.py` - the executable side of Modes B, C, D
+- `scripts/doctor.py` - Mode F: the read-only health report that joins version, config format, validator and drift
