@@ -52,6 +52,35 @@ Re-run the spike steps below before trusting a row after an OpenCode update. Ope
 | Config sources view | - | `opencode debug config --standalone` lists each config document and directory with its normalised content | observed |
 | Agent view | - | `opencode debug agents --standalone` lists built-in and custom agents with resolved permissions | observed |
 
+## Reported, not yet observed here
+
+These came from another team's work porting a Claude plugin repo to OpenCode 2 (a merged change, read on 2026-12-03). They have not been reproduced in this plugin's own spike, so treat them as leads. The final smoke test (plan task T-19) is the place to confirm them.
+
+| Area | What was reported | Status |
+|---|---|---|
+| `disable-model-invocation` | v2 skill files accept `autoinvoke: false`, which is the OpenCode counterpart of `disable-model-invocation: true`. Until it is confirmed, treat TR-04 as still true: the field is ignored and the skill stays model-invocable | reported; to observe in T-19 |
+| `allowed-tools` | No OpenCode equivalent; a skill's tool list is not enforced | reported |
+| Skill tool in subagents | Subagents spawned by a delegated command (for example the built-in `explore`) have no skill tool, so a command that wants such a subagent to follow a skill must point it at the `SKILL.md` path | reported |
+| Delegated commands | A delegated command (`subtask` on v1, `subagent` on v2) runs as a background child session whichever field name is used | reported |
+| Project `plugins` | OpenCode 2.0.27 ignored `plugins` entries in a project-level config. Plugin API 2.1 could register skills and commands in memory but not agents, which must exist as files | reported |
+| Slash menu | A skill is offered in the prompt box's slash menu only when a command of the same name exists | reported; `--skill-commands` writes those commands |
+
+Native OpenCode-plugin packaging (the plugin API route) is deliberately not built here. The file-based route works on both OpenCode versions and needs no second packaging format to maintain; the plugin route also cannot register agents, so files would still be needed. Revisit it if the plugin API gains agent registration or there is demand for it.
+
+## What opencode-sync does about it
+
+| Behaviour | Where |
+|---|---|
+| v1 stays the default, v2 is opt-in, the target is printed with its source | `opencode_version.py`; flag, then `.opencode-sync/config.json`, then manifest, then binary probe (validator and doctor only), then v1 |
+| One format per file, never mixed | `sync_agents.py`, `sync_commands.py`, `ingest_source.py` refuse a mixing write |
+| Convert an existing V1 `opencode.json`, with a backup and a way back | `ingest_source.py --convert-config`, `--revert-config` |
+| Catch a mixed or hand-edited agent file | validator rules OC-07 to OC-09 and OC-15 |
+| Catch a config in the wrong format for the target | OC-10 to OC-14 |
+| Say what is wrong in one report | `doctor.py` |
+| Map Claude tool names in a generated body to OpenCode's | the `compat_note` block, `--no-compat-note` to omit |
+| Put skills in the slash menu | `sync_commands.py --skill-commands` |
+| Detect that a generated file or its source changed | manifest records `source_sha256` and `generated_sha256`; `check_drift.py` |
+
 ## How to repeat the observation
 
 1. Back up `~/.local/share/opencode`, `~/.config/opencode` and `~/.local/state/opencode` first.

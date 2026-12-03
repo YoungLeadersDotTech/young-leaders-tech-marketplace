@@ -36,7 +36,7 @@ class KebabIdTests(unittest.TestCase):
         self.check("INIT", "p", "p-init")
 
     def test_a_name_that_already_has_a_hyphen_is_left_alone(self):
-        self.check("code-review", "toast", "code-review")
+        self.check("code-review", "acme", "code-review")
 
     def test_case_and_underscores_are_normalised(self):
         self.check("Code_Review", "x", "code-review")
