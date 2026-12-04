@@ -1,15 +1,14 @@
 """A real-world config on both OpenCode versions (T-13).
 
-The config here is the ai-os-personal repo's own opencode.json: V1 shape, ten
-skill folders, an allow-all skill rule with one deny after it, and instructions.
-It must keep working, so this checks that it validates on v1 and v2, that its
-conversion to V2 validates and keeps the same meaning, and that the one skill it
-denies stays denied while every other skill stays allowed, in both formats.
+The config here is a typical working opencode.json: V1 shape, ten skill folders,
+an allow-all skill rule with one deny after it, and instructions. It must keep
+working, so this checks that it validates on v1 and v2, that its conversion to V2
+validates and keeps the same meaning, and that the one skill it denies stays
+denied while every other skill stays allowed, in both formats.
 
-Two layers. SNAPSHOT is a copy of the file, so the checks always run. The live
-test reads the real file when it can be found (OPENCODE_SYNC_REAL_CONFIG, else
-~/Projects/ai-os-personal/opencode.json) and is skipped, with the reason, when it
-cannot, because that repo is not part of this one.
+Two layers. SNAPSHOT is a copy of such a file, so the checks always run. The live
+test reads a real file only when OPENCODE_SYNC_REAL_CONFIG points at one, and is
+skipped, with the reason, when it is not set.
 """
 
 import copy
@@ -51,9 +50,7 @@ SNAPSHOT = {
 DENIED = "john-conneely"
 ALLOWED = ["content-creation", "memory-os", "skills-toolkit", "google-workspace", "north-star-check"]
 
-REAL_PATH = Path(
-    os.environ.get("OPENCODE_SYNC_REAL_CONFIG", Path.home() / "Projects" / "ai-os-personal" / "opencode.json")
-)
+REAL_PATH = Path(os.environ["OPENCODE_SYNC_REAL_CONFIG"]) if os.environ.get("OPENCODE_SYNC_REAL_CONFIG") else None
 
 
 def effective_v1(cfg, skill):
@@ -198,7 +195,8 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn("OC-13", rules(findings_for(path, 1)))
 
 
-@unittest.skipUnless(REAL_PATH.is_file(), f"no real opencode.json at {REAL_PATH} (set OPENCODE_SYNC_REAL_CONFIG)")
+@unittest.skipUnless(REAL_PATH is not None and REAL_PATH.is_file(),
+                     "set OPENCODE_SYNC_REAL_CONFIG to a real opencode.json to run the live checks")
 class LiveConfigTests(unittest.TestCase):
     """The same promises, checked on the file itself."""
 
