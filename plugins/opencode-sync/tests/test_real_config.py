@@ -206,8 +206,13 @@ class LiveConfigTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg = json.loads(REAL_PATH.read_text())
 
-    def test_it_is_a_v1_file_today(self):
-        self.assertEqual(ingest_source.config_format(self.cfg), "v1")
+    def skill_folders(self):
+        """The skill folders the file lists, whichever format it is in."""
+        skills = self.cfg.get("skills")
+        return skills if isinstance(skills, list) else (skills or {}).get("paths", [])
+
+    def test_it_is_in_one_format_not_a_mix(self):
+        self.assertIn(ingest_source.config_format(self.cfg), ("v1", "v2"))
 
     def test_it_validates_with_no_failure_and_no_missing_folder_on_both_versions(self):
         for major in (1, 2):
@@ -218,13 +223,19 @@ class LiveConfigTests(unittest.TestCase):
                 self.assertNotIn("OC-14", rules(found))
 
     def test_every_skills_path_exists(self):
-        for entry in self.cfg["skills"]["paths"]:
+        self.assertTrue(self.skill_folders(), "the file lists no skill folders")
+        for entry in self.skill_folders():
             self.assertTrue((REAL_PATH.parent / entry).exists(), entry)
 
-    def test_the_denied_skill_is_still_denied_and_the_rest_allowed_before_and_after_conversion(self):
-        out, _notes = ingest_source.config_to_v2(copy.deepcopy(self.cfg))
-        self.assertEqual(ingest_source.config_format(out), "v2")
-        for decide, cfg in ((effective_v1, self.cfg), (effective_v2, out)):
+    def test_the_denied_skill_is_still_denied_and_the_rest_allowed(self):
+        """On a V1 file this also checks the conversion; on a V2 file it checks the file itself."""
+        if ingest_source.config_format(self.cfg) == "v1":
+            out, _notes = ingest_source.config_to_v2(copy.deepcopy(self.cfg))
+            self.assertEqual(ingest_source.config_format(out), "v2")
+            pairs = ((effective_v1, self.cfg), (effective_v2, out))
+        else:
+            pairs = ((effective_v2, self.cfg),)
+        for decide, cfg in pairs:
             self.assertEqual(decide(cfg, DENIED), "deny")
             for name in ALLOWED:
                 self.assertEqual(decide(cfg, name), "allow", name)
