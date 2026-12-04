@@ -198,6 +198,14 @@ class InputTests(SkillCommandCase):
         self.run_cli(self.root / "ef" / "skills" / "alpha", self.root / "ef" / "skills" / "beta")
         self.assertEqual(self.files(), ["alpha-run.md", "beta-run.md"])
 
+    def test_the_same_skill_named_twice_is_written_once_not_refused_as_a_clash(self):
+        self.run_cli(self.root / "ef", self.root / "ef" / "skills" / "alpha")
+        self.assertEqual(self.files(), ["alpha-run.md", "beta-run.md"])
+
+    def test_the_same_skill_through_a_dotdot_path_is_still_one_skill(self):
+        self.run_cli(self.root / "ef" / "skills" / "alpha", self.root / "ef" / "skills" / ".." / "skills" / "alpha")
+        self.assertEqual(self.files(), ["alpha-run.md"])
+
     def test_tests_fixtures_and_hidden_folders_are_not_searched(self):
         self.skill("ef/skills/tests/fake", "fake-test")
         self.skill("ef/skills/fixtures/fake", "fake-fixture")

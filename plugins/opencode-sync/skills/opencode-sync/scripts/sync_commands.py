@@ -362,6 +362,14 @@ def run_skill_commands(args, chosen):
             print(f"WARN: {raw} not found - skipped", file=sys.stderr)
             continue
         skills.extend(find_skill_files(raw))
+    # The same skill reached by two inputs (a plugin folder and one of its skills) is one skill, not a clash.
+    seen, unique = set(), []
+    for skill_md in skills:
+        key = skill_md.resolve()
+        if key not in seen:
+            seen.add(key)
+            unique.append(skill_md)
+    skills = unique
     if not skills:
         print("ERROR: no skills (SKILL.md files) resolved from the inputs", file=sys.stderr)
         return 1

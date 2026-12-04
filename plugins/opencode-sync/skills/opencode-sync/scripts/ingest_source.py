@@ -397,6 +397,9 @@ _PERMISSION_ACTIONS = {
     "apply_patch": "edit",
 }
 
+# How strict an effect is, so a conversion never widens access: deny beats ask beats allow.
+_STRICTNESS = {"allow": 1, "ask": 2, "deny": 3}
+
 # Top-level V1 keys config_to_v2 does not convert (it only touches skills,
 # permission and mcp). They are kept as they are and reported.
 _V1_KEYS_LEFT_ALONE = ("agent", "mode", "command", "plugin", "tools")
@@ -440,8 +443,12 @@ def permission_to_rules(permission):
             if previous and previous[1] != effect:
                 notes.append(
                     f"{tool} and {previous[0]} both become the V2 {action} action with different "
-                    f"effects - the later rule wins"
+                    f"effects - the stricter one is kept"
                 )
+                # Rules are last-match-wins, so a looser rule arriving later would widen access. Keep the
+                # stricter of the two; a stricter later rule wins by coming last.
+                if _STRICTNESS.get(effect, 0) < _STRICTNESS.get(previous[1], 0):
+                    continue
             seen[(action, resource)] = (tool, effect)
             rules.append({"action": action, "resource": resource, "effect": effect})
     return rules, notes
@@ -455,14 +462,24 @@ def config_to_v2(cfg):
     for key, value in cfg.items():
         if key == "skills" and isinstance(value, dict):
             out["skills"] = list(value.get("paths") or []) + list(value.get("urls") or [])
+            for extra in value:
+                if extra not in ("paths", "urls"):
+                    notes.append(f"skills.{extra} has no V2 form - dropped")
         elif key == "permission" and isinstance(value, dict):
             rules, rule_notes = permission_to_rules(value)
             out["permissions"] = rules
             notes.extend(rule_notes)
+        elif key == "permission":
+            # A bare string such as "allow" has no safe V2 form here. Leaving it would mix the formats.
+            notes.append(f"permission is {value!r}, which this converter cannot express as V2 rules - "
+                         "dropped, set `permissions` by hand")
         elif key == "mcp" and isinstance(value, dict) and any(k not in _V2_MCP_KEYS for k in value):
             out["mcp"] = {
                 "servers": {n: server_to_v2(s) for n, s in value.items() if isinstance(s, dict)}
             }
+            for name, server in value.items():
+                if not isinstance(server, dict):
+                    notes.append(f"mcp.{name} is not a server object - dropped")
         else:
             out[key] = copy.deepcopy(value)
     left = [k for k in _V1_KEYS_LEFT_ALONE if k in cfg]
@@ -509,6 +526,10 @@ def check_write(existing, major, convert):
         return "refuse", ("is a mixed config: it has both V1 and V2 fields. Fix it by hand first so it is "
                           "one format (see references/opencode-v2.md)")
     if major == 2:
+        if convert and "permission" in existing and not isinstance(existing["permission"], dict):
+            return "refuse", (f"has `permission` set to {existing['permission']!r}, which cannot be converted "
+                              "safely. Rewrite it as a map (for example {\"skill\": {\"*\": \"allow\"}}) or set "
+                              "`permissions` by hand, then re-run")
         if convert:
             return "convert", "is a V1 config - converting its skills, permission and mcp to V2 first"
         return "refuse", ("is a V1 config, and writing V2 into it would mix the two formats. "
@@ -1012,6 +1033,10 @@ def main():
                 existing = json.loads(target.read_text())
             except json.JSONDecodeError:
                 print(f"WARN: {target} is not valid JSON - writing a fresh file", file=sys.stderr)
+            if not isinstance(existing, dict):
+                print(f"ERROR: {target} is valid JSON but its top level is not an object - fix it by hand. "
+                      "Nothing was written.", file=sys.stderr)
+                return 2
         existing_configs[tk] = existing
         actions[tk] = check_write(existing, major, args.convert_config)
 

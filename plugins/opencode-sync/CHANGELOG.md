@@ -2,9 +2,9 @@
 
 All notable changes to the opencode-sync skill.
 
-## [1.8.0] - 2026-12-03
+## [1.8.0] - 2026-12-04
 
-OpenCode 2 support, alongside v1. v1 stays the default and its output is unchanged (frozen by golden tests); v2 is opt-in.
+OpenCode 2 support, alongside v1. v1 stays the default and v2 is opt-in. v1 output is frozen by golden tests, with one deliberate addition: a generated compatibility note is now added to an agent or command whose body names a Claude tool (see below), and `--no-compat-note` turns it off.
 
 ### Added
 - **Version resolution** (`opencode_version.py`): `--opencode-version 1|2`, then `opencode_version` in `.opencode-sync/config.json`, then the manifest, then (validator and doctor only) `opencode --version`, then v1. Every script prints the target and its source.
@@ -16,7 +16,14 @@ OpenCode 2 support, alongside v1. v1 stays the default and its output is unchang
 - A generated compatibility note (`compat_note.py`) in agents and commands whose body names a Claude tool, mapping it to OpenCode's. Inside the hashed text, so it is never drift. `--no-compat-note` omits it. The validator counts its markers as declared mitigation for OC-05.
 - `sync_commands.py --skill-commands`: one thin command per skill so skills appear in the slash menu. Off by default; kebab-case ids, plugin prefix for single words, clashes refused.
 - `references/opencode-v2.md`: what changed in OpenCode 2, each row marked documented, observed or reported, with the upgrade and rollback runbook.
-- 330 tests, including golden tests for v1 output.
+- 345 tests, including golden tests for v1 output.
+
+### Fixed (found in pre-release review)
+- `--convert-config` no longer leaves a mixed file: a V1 `permission` that is a plain string (such as `"allow"`) is refused with a message to convert it by hand, instead of being copied next to the new `permissions` array.
+- V1 to V2 permission conversion never widens access: when `edit`, `write`, `patch` or `apply_patch` fold into the one V2 `edit` action with different effects, the stricter effect is kept (deny over ask over allow). It was the later rule, which could turn a deny into an allow.
+- The converter now reports what it drops: a non-object `mcp` entry, and unknown keys inside a V1 `skills` object.
+- `ingest_source.py` exits 2 with a message when an existing `opencode.json` is valid JSON but not an object, instead of a traceback.
+- `sync_commands.py --skill-commands` treats the same skill reached by two inputs (a plugin folder and one of its skills) as one skill, not a clash.
 
 ### Changed
 - `SKILL.md`: new "OpenCode versions (1 and 2)" section, six modes, `opencode_version` in the preference file, and notes on prompt weight and on what OpenCode lacks (`allowed-tools`, a skill tool in delegated subagents).
