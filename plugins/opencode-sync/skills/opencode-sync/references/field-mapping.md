@@ -105,6 +105,28 @@ Generated commands are written to `.opencode/command/` or `~/.config/opencode/co
 `sync_commands.py`. They preserve the command body template verbatim and form the OpenCode-first
 wrapper layer for canonical `commands/*.md` files.
 
+### OpenCode 2 form
+
+`--opencode-version 2` (or the repo's recorded version) changes only the shape, never the meaning. See `references/opencode-v2.md` for how each row was confirmed.
+
+| v1 output | v2 output |
+|---|---|
+| `.opencode/command/<name>.md` | `.opencode/commands/<name>.md` |
+| `subtask: true` | `subagent: true` |
+| `variant: high` as its own key | joined to the model, `model: provider/model#high` |
+| Agents in `.opencode/agent/` with a `tools` boolean map | Agents in `.opencode/agents/` with an ordered `permissions` array of `{action, resource, effect}`; `bash` becomes `shell`, `task` becomes `subagent`, `edit`, `write` and `patch` become one `edit` action |
+| `opencode.json`: `skills.paths`, `permission.skill`, flat `mcp` | `opencode.json`: `skills` array, `permissions` (the deny after the allow-all, last match wins), `mcp.servers` with `disabled` |
+
+A file is only ever written in one of the two forms. A `claude` `color` is not copied to either (OpenCode rejects names it does not know).
+
+### Tool names in the body
+
+When a generated agent or command body names a Claude tool (`AskUserQuestion`, `TaskCreate`, `WebFetch`, `SendMessage` and the other distinctive ones), the generator adds a marked `opencode-sync:compat-note` block that maps just those names to OpenCode's (`question`, `todowrite`, `webfetch`) and says which have no equivalent. `--no-compat-note` leaves it out. Plain words such as Read, Write and Bash never trigger it.
+
+### One command per skill
+
+`sync_commands.py --skill-commands <SKILL.md, skill folder or plugin folder>` writes a thin command for each skill so it shows in the slash menu. The id is kebab-case: a colon becomes a hyphen, and a single word gets its plugin as a prefix (`init` in plugin `ef` becomes `ef-init`). The command carries the skill's description (cut to 1024 characters) and loads the skill by name with `$ARGUMENTS`. A skill with `user-invocable: false` gets none.
+
 ## MCP config
 
 Claude Code (`~/.claude.json` or `.mcp.json`):

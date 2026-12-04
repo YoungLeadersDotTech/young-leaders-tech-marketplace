@@ -1,0 +1,3 @@
+<TMP>/commands/deploy.md -> <TMP>/out/command/deploy.md  [1 warning(s)]
+  - argument-hint has no OpenCode equivalent - dropped
+manifest updated: <TMP>/.opencode-sync/manifest.json
