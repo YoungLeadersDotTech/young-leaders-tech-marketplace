@@ -1,7 +1,7 @@
 ---
 name: opencode-sync
 description: Generates OpenCode agents and MCP config from canonical Claude Code sources, validates both runtimes' rule sets, and detects drift. Use when adding OpenCode support or checking cross-runtime compliance.
-version: 1.6.0
+version: 1.8.0
 user-invocable: true
 category: Cross-Runtime Tooling
 tags:
@@ -10,7 +10,7 @@ tags:
   - sync
   - validation
   - drift-detection
-last-updated: 2026-06-18
+last-updated: 2026-12-03
 allowed-tools:
   - Read
   - Write
@@ -36,7 +36,7 @@ Keeps one canonical source of truth (skills, agents, commands, MCP config, rules
 
 ```python
 t0 = TaskCreate("Phase 0: Pre-Flight checks")
-t1 = TaskCreate("Phase 1: Mode selection (Ingest / Sync / Validate / Drift / Setup)")
+t1 = TaskCreate("Phase 1: Mode selection (Ingest / Sync / Validate / Drift / Setup / Doctor)")
 t2 = TaskCreate("Phase 2: Execute selected mode")
 t3 = TaskCreate("Phase 3: Report, ledger, commit")
 
@@ -80,6 +80,18 @@ CAPABILITY CHECK (run mentally at start):
 
 The bundled scripts are plain Python 3 stdlib (PyYAML optional, with graceful fallback) so they run identically from either runtime's bash tool.
 
+## OpenCode versions (1 and 2)
+
+Everything here works for OpenCode 1 and OpenCode 2. OpenCode 2 still reads V1 config and V1 agent files unchanged, so **v1 stays the default and v2 output is opt-in**: having v2 installed never switches generation on by itself. Details, with each claim marked documented or observed: `references/opencode-v2.md`.
+
+**Which version a script targets**, first match wins: the `--opencode-version 1|2` flag, then `opencode_version` in `.opencode-sync/config.json` (a setting you wrote outranks a record of what was last generated), then the version recorded in the manifest, then, for the validator and the doctor only, `opencode --version`, then v1. Every script prints the target and where it came from. The generators and `ingest_source.py` never probe the binary.
+
+**One format per file.** v1 writes `.opencode/agent/` and `.opencode/command/` with a `tools` map, `subtask` and a separate `variant`, and `opencode.json` with `skills.paths`, `permission.skill` and flat `mcp`. v2 writes `.opencode/agents/` and `.opencode/commands/` with an ordered `permissions` array, `subagent` and `provider/model#variant`, and `opencode.json` with a `skills` array, `permissions` and `mcp.servers`. A file never ends up with both: a write that would mix them is refused first, because OpenCode 2 reads a mixed agent file as V2 and drops the V1 fields with only a log line (rule OC-07).
+
+**Moving an existing config.** `ingest_source.py --opencode-version 2 --convert-config` turns an existing V1 `opencode.json` into V2 and first copies the original beside it as `<name>.v1-backup-<UTC time>`. `ingest_source.py --revert-config --opencode-json PATH --apply` puts the newest copy back (preview without `--apply`). Generated agents and commands are not reverted; re-run the generators with `--opencode-version 1` for those.
+
+**Before the first v2 start on a machine:** v2 migrates the shared `opencode.db` in place and v1 may not read it afterwards. Back it up, test with an isolated `HOME`, and see the upgrade and rollback rows in `references/opencode-v2.md`.
+
 ## Preference Storage
 
 Stored at `<repo>/.opencode-sync/config.json` (recommend committing it so CI can use it):
@@ -100,18 +112,20 @@ Stored at `<repo>/.opencode-sync/config.json` (recommend committing it so CI can
 }
 ```
 
+Add `"opencode_version": 2` (or `1`) to pin the target for the whole repo. The doctor and CI then agree with the generators without a flag.
+
 The model map MUST be verified against the live models.dev registry on first run - model ids change and this skill never hardcodes a guess silently (see E5).
 
 ## Phase 1: Mode Selection
 
-There are five modes: Ingest, Sync, Validate, Drift, and Setup. Skip this phase when a Happy Path trigger already names one (for example "ingest this marketplace", "is this repo opencode-ready", "check drift"). Otherwise ask (AskUserQuestion, these 4 options; plain-text lettered fallback on OpenCode):
+There are six modes: Ingest, Sync, Validate, Drift, Setup, and Doctor. Skip this phase when a Happy Path trigger already names one (for example "ingest this marketplace", "is this repo opencode-ready", "check drift", "run the doctor"). Otherwise ask (AskUserQuestion, these 4 options; plain-text lettered fallback on OpenCode):
 
 - **(A) Ingest** - onboard a marketplace, plugin, or repo (local path or URL): discover its skills/agents/commands/MCP and emit the OpenCode config that makes them work
 - **(B) Sync** - generate OpenCode artifacts from canonical sources and update the manifest
 - **(C) Validate** - run the dual-runtime rule set against skills and agents
 - **(D) Drift status** - compare manifest hashes, report stale or hand-edited generated files
 
-Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-run step of ingesting your own repo, or name "setup" to run it on its own.
+Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-run step of ingesting your own repo, or name "setup" to run it on its own. Mode F (Doctor - one read-only health report) is not in the four options above: name "doctor" or ask "is my OpenCode setup healthy".
 
 ## Mode A: Setup
 
@@ -125,8 +139,8 @@ Mode A (Setup - AGENTS.md canonicalisation, provider notes) runs as the first-ru
 All writes preview-first. Work on a branch, never commit to main, open a PR.
 
 1. **Skills**: single-source; run `validate_dual.py --target opencode <paths>` and fix-forward portability warnings in the canonical file.
-2. **Agents**: `sync_agents.py --config .opencode-sync/config.json` emits translated files with a GENERATED header. Per-file failures (E3, E4, E5) skip and continue.
-3. **Commands**: `sync_commands.py` emits OpenCode command wrappers from canonical `commands/*.md` files, preserving template bodies and argument placeholders for OpenCode-first slash workflows.
+2. **Agents**: `sync_agents.py --config .opencode-sync/config.json` emits translated files with a GENERATED header. Per-file failures (E3, E4, E5) skip and continue. A body that names Claude tools (AskUserQuestion, TaskCreate, ...) also gets a marked compatibility note mapping them to OpenCode's (`--no-compat-note` omits it; see `references/validator-rules.md`).
+3. **Commands**: `sync_commands.py` emits OpenCode command wrappers from canonical `commands/*.md` files, preserving template bodies and argument placeholders for OpenCode-first slash workflows, with the same compatibility note when the body needs it. Add `--skill-commands` (off by default) to write one thin command per skill instead, so each skill appears in OpenCode's slash menu: `sync_commands.py --skill-commands plugins/<name> --opencode-version 2`. Ids are kebab-case (`ef:init` becomes `ef-init`, a single-word `init` gets its plugin as a prefix), skills marked `user-invocable: false` are skipped, and a clash with an existing command or another skill is refused, never overwritten.
 4. **MCP config**: emit the `opencode.json` `mcp` block, diff-first (MCP runs code).
 5. **Manifest**: `check_drift.py --update`.
 6. **Claude plugin housekeeping**: apply the 4/5-file version rule before the PR.
@@ -143,6 +157,10 @@ Point the assessor at a file, plugin, repo, or `.claude` tree. It discovers SKIL
 ## Mode D: Drift Status
 
 `python3 scripts/check_drift.py --check` compares hashes against the manifest: CANONICAL_CHANGED (re-sync), GENERATED_EDITED (canonical wins; regenerate or back-port, E8), MISSING (regenerate). CI wiring runs the same `--check`.
+
+## Mode F: Doctor
+
+`python3 scripts/doctor.py [--config opencode.json] [--manifest .opencode-sync/manifest.json] [--opencode-version 1|2] [--no-binary]` prints one report with four headings: Version (which OpenCode major applies and where that came from), Config (v1, v2, mixed, empty or unreadable), Validator (`validate_dual` findings for `opencode.json` and every generated agent and command the manifest tracks) and Drift (the `check_drift` result). It is read-only and calls the other scripts rather than copying them. It exits 1 on a validator FAIL, a drifted or duplicated generated file, or a mixed-format `opencode.json`; warnings are printed but do not fail it, so a V1 config under OpenCode 2 (still read, just not native) stays healthy. Exit 2 means a bad version or an unreadable manifest. Pass `--no-binary` in CI to skip the `opencode --version` probe. It does not run a repo's own skill registration check (whether every skill is listed in `opencode.json`); that belongs to the repo.
 
 ## Mode E: Ingest a source
 
@@ -165,7 +183,11 @@ Onboard any Claude Code marketplace, plugin, or plain repo so OpenCode can find 
 
 Skills are never copied or symlinked - `skills.paths` points OpenCode at the canonical folders (symlinks are unreliable: OpenCode's glob defaults to not following them). Single-source preserved.
 
-Prompt-box autocomplete note: skills show under `/skills`, but if the user wants slash-like prompt-box completion for a workflow, that generally needs a command wrapper rather than a skill alone. Upstream OpenCode work may reduce this gap, but a plugin cannot fully fake it today.
+Prompt-box autocomplete note: skills show under `/skills`, but slash-like prompt-box completion needs a command of the same name. `sync_commands.py --skill-commands <plugin-or-skills-folder>` writes one thin command per skill for exactly that (Mode B step 3). It is off by default, so run it only for the skills you want in the slash menu.
+
+Prompt weight: every skill registered in `opencode.json` adds its name and description to every OpenCode prompt, so register only the skills OpenCode needs.
+
+Two limits to know when a skill runs on OpenCode. Subagents spawned by a delegated command (for example the built-in `explore`) are reported to have no skill tool, so point them at the `SKILL.md` path instead of asking them to load a skill by name. And `allowed-tools` has no OpenCode equivalent at all: the skill's tool list is not enforced there.
 
 ## Error Handling
 
@@ -186,8 +208,10 @@ Prompt-box autocomplete note: skills show under `/skills`, but if the user wants
 
 - `references/field-mapping.md` - frontmatter, model, command, MCP, and rules-file mapping tables
 - `references/tool-translation.md` - tool-name map, degradation recipes, capability preamble
+- `references/opencode-v2.md` - what changed in OpenCode 2, each row marked documented or observed, plus the upgrade and rollback runbook
 - `references/validator-rules.md` - the dual-runtime rule inventory (SH / CC / OC / TR)
 - `references/skill-exposure.md` - how plugin skills reach OpenCode (skills.paths, permission.skill, AGENTS.md resolution)
 - `references/memory-wiring.md` - what `--wire-memory` reproduces from memory-os, and what it does not
 - `scripts/ingest_source.py` - Mode E: resolve a source, discover, emit OpenCode config
 - `scripts/sync_agents.py`, `scripts/sync_commands.py`, `scripts/validate_dual.py`, `scripts/check_drift.py` - the executable side of Modes B, C, D
+- `scripts/doctor.py` - Mode F: the read-only health report that joins version, config format, validator and drift

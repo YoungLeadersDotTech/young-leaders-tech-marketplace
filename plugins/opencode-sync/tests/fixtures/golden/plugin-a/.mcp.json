@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "golden-echo": {
+      "command": "npx",
+      "args": ["-y", "golden-echo-mcp"],
+      "env": { "GOLDEN_TOKEN": "x" }
+    }
+  }
+}

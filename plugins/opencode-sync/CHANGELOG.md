@@ -2,6 +2,34 @@
 
 All notable changes to the opencode-sync skill.
 
+## [1.8.0] - 2026-12-04
+
+OpenCode 2 support, alongside v1. v1 stays the default and v2 is opt-in. v1 output is frozen by golden tests, with one deliberate addition: a generated compatibility note is now added to an agent or command whose body names a Claude tool (see below), and `--no-compat-note` turns it off.
+
+### Added
+- **Version resolution** (`opencode_version.py`): `--opencode-version 1|2`, then `opencode_version` in `.opencode-sync/config.json`, then the manifest, then (validator and doctor only) `opencode --version`, then v1. Every script prints the target and its source.
+- **v2 output** in `sync_agents.py`, `sync_commands.py` and `ingest_source.py`: `.opencode/agents/` with an ordered `permissions` array, `.opencode/commands/` with `subagent` and `model#variant`, and `opencode.json` with a `skills` array, `permissions` and `mcp.servers`. One format per file; a write that would mix V1 and V2 is refused.
+- `ingest_source.py --convert-config` (V1 to V2, with a `<name>.v1-backup-<UTC time>` copy first) and `--revert-config` (restores the newest copy).
+- `doctor.py` and Mode F: one read-only report of version, config format, validator findings and drift. Exit 1 on a FAIL, drift, or a mixed-format config.
+- Validator: `--opencode-version`, OpenCode config rules OC-10 to OC-14, V2 agent rules OC-07 to OC-09, and OC-15 for a hand-edited OpenCode agent whose `tools` is not an object or whose `color` is not valid. 15 OC rules, 29 automated in total.
+- Drift: the manifest records `opencode_version`, `source_sha256` and `generated_sha256`; new drift classes DUPLICATE_ID and VERSION_CHANGED.
+- A generated compatibility note (`compat_note.py`) in agents and commands whose body names a Claude tool, mapping it to OpenCode's. Inside the hashed text, so it is never drift. `--no-compat-note` omits it. The validator counts its markers as declared mitigation for OC-05.
+- `sync_commands.py --skill-commands`: one thin command per skill so skills appear in the slash menu. Off by default; kebab-case ids, plugin prefix for single words, clashes refused.
+- `references/opencode-v2.md`: what changed in OpenCode 2, each row marked documented, observed or reported, with the upgrade and rollback runbook.
+- 345 tests, including golden tests for v1 output.
+
+### Fixed (found in pre-release review)
+- `--convert-config` no longer leaves a mixed file: a V1 `permission` that is a plain string (such as `"allow"`) is refused with a message to convert it by hand, instead of being copied next to the new `permissions` array.
+- V1 to V2 permission conversion never widens access: when `edit`, `write`, `patch` or `apply_patch` fold into the one V2 `edit` action with different effects, the stricter effect is kept (deny over ask over allow). It was the later rule, which could turn a deny into an allow.
+- The converter now reports what it drops: a non-object `mcp` entry, and unknown keys inside a V1 `skills` object.
+- `ingest_source.py` exits 2 with a message when an existing `opencode.json` is valid JSON but not an object, instead of a traceback.
+- `sync_commands.py --skill-commands` treats the same skill reached by two inputs (a plugin folder and one of its skills) as one skill, not a clash.
+
+### Changed
+- `SKILL.md`: new "OpenCode versions (1 and 2)" section, six modes, `opencode_version` in the preference file, and notes on prompt weight and on what OpenCode lacks (`allowed-tools`, a skill tool in delegated subagents).
+- `references/field-mapping.md` and `references/validator-rules.md` describe the v2 forms and the full rule inventory.
+- The duplicate-agent and duplicate-command warnings now cover both the singular and plural OpenCode folders.
+
 ## [1.7.2] - 2026-10-05
 
 ### Changed

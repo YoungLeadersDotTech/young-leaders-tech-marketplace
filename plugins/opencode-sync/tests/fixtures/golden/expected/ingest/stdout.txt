@@ -1,0 +1,45 @@
+<TMP>/plugin-a/agents/helper.md -> <TMP>/out/agent/helper.md
+manifest updated: .opencode-sync/manifest.json
+<TMP>/plugin-a/commands/run.md -> <TMP>/out/command/run.md  [1 warning(s)]
+  - argument-hint has no OpenCode equivalent - dropped
+manifest updated: .opencode-sync/manifest.json
+source: <TMP>/plugin-a  (plugin)
+resolve: using provided local path
+discovered: 2 skills (1 reference-only), 1 agents, 1 commands, 1 MCP server(s)
+verification: expected 2 skills, 1 agents, 1 commands, 0 hooks
+verification: Claude MCP sources - plugin-file=1, user=0, project=0, local=0
+plugins: 1  routing: config-target=project
+  deny (reference-only): ref-skill
+rules file: none - would create AGENTS.md
+  resolution block: ABSENT - pass --add-resolution-block to add it
+
+--- project config -> <TMP>/out/opencode.json ---
+{
+  "skills": {
+    "paths": [
+      "../plugin-a"
+    ]
+  },
+  "permission": {
+    "skill": {
+      "*": "allow",
+      "ref-skill": "deny"
+    }
+  },
+  "mcp": {
+    "golden-echo": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "golden-echo-mcp"
+      ],
+      "enabled": true
+    }
+  }
+}
+wrote project config: <TMP>/out/opencode.json
+generating agents: <PYTHON> <SCRIPTS>/sync_agents.py <TMP>/plugin-a/agents --out-dir <TMP>/out/agent --opencode-version 1
+generating commands: <PYTHON> <SCRIPTS>/sync_commands.py <TMP>/plugin-a/commands --out-dir <TMP>/out/command --opencode-version 1
+
+Next: open OpenCode and run /skills to verify exposure.

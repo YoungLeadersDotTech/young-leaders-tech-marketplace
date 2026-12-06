@@ -1,0 +1,5 @@
+<TMP>/agents/degrade-agent.md -> <TMP>/out/agent/degrade-agent.md  [3 warning(s)]
+  - model 'my-custom-model' not in model map - assumed 'anthropic/my-custom-model', TODO-VERIFY on models.dev
+  - TaskCreate degraded to todowrite - dependency chains (addBlockedBy) are lost on OpenCode
+  - MCP tools not written to the tools map (OpenCode names them per server config): mcp__golden__lookup
+manifest updated: <TMP>/.opencode-sync/manifest.json

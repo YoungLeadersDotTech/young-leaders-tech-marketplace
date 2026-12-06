@@ -37,6 +37,27 @@ tools named per server config.
 | (none) | list | OpenCode directory listing builtin |
 | (none) | apply_patch | OpenCode patch-apply builtin |
 
+## OpenCode 2 action names
+
+OpenCode 2 turns the V1 `tools` map into ordered permissions, and renames some
+tools on the way (observed on 2.4.4, see `references/opencode-v2.md`). With
+`--opencode-version 2`, `sync_agents.py` writes the V2 names:
+
+| Claude Code | OpenCode 1 tool | OpenCode 2 action | Notes |
+|---|---|---|---|
+| Bash | bash | **shell** | renamed |
+| Task, Agent | task | **subagent** | renamed |
+| Edit | edit | edit | |
+| Write | write | **edit** | one `edit` action now covers edit, write and patch |
+| (none) | apply_patch | **edit** | folded into `edit` |
+| Read, Glob, Grep, WebFetch, WebSearch, Skill, TodoWrite | same names | same names | unchanged |
+| AskUserQuestion | question | question | unchanged |
+
+Because `write` and `edit` are one action in V2, the generator allows `edit` only
+when the source allowed both. If it allowed just one, `edit` is denied (least
+privilege) and the run warns, so a Claude agent that could write a report but not
+edit source does not gain the right to edit source.
+
 ## Degraded mapping (works, but weaker)
 
 | Claude Code | OpenCode | What is lost |
@@ -61,8 +82,9 @@ the portable body should add the OpenCode path beside it:
 ## No equivalent - drop with a warning
 
 SendMessage, ScheduleWakeup, EnterPlanMode, ExitPlanMode, EnterWorktree, ExitWorktree,
-NotebookEdit, KillShell, ToolSearch. `sync_agents.py` drops these from the generated
-`tools` map and records a warning. ToolSearch in particular has no analogue: OpenCode
+NotebookEdit, KillShell, ToolSearch, TaskOutput, TaskStop (the last two only monitor
+background subagents). `sync_agents.py` drops these from the generated `tools` map
+(or `permissions` array on v2) and records a warning. ToolSearch in particular has no analogue: OpenCode
 loads every tool schema up front, so there is no deferred-schema search step.
 
 A body that depends on one of these (for example an agent that hands off via
