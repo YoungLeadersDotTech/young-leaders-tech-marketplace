@@ -132,6 +132,8 @@ A plugin ships a `panel.json` at its root and sends the Dashboard plain data (a 
 
 A guest panel can also draw a tree, which suits anything that has a shape, like a plan with phases and tasks. A row in that tree can carry a small `#71 ↗` link to the pull request behind it. A count such as `(done 2/2) ↗` opens that row's children right under the tree, so you read a phase without leaving the pane. An Open in terminal button takes you from a row to the folder it belongs to.
 
+That last button is nicer in a terminal set up for it. If you are on a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill). It sets up Ghostty, Oh My Zsh, Powerlevel10k, Glow and a Nerd Font, with optional markdown-preview and clickable-path extras, so the paths and files the Dashboard hands you open the way you would hope.
+
 When you have more panels than you want, the choice is yours. In Config, **Show panels from these marketplaces** has a tick per marketplace. Every marketplace is shown by default, and an unticked one is listed under **Not shown** with how to bring it back.
 
 ## Building a mod with `/mod-kit:mod-builder`
