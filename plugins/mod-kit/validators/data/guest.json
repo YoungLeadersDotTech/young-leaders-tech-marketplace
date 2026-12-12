@@ -1,0 +1,8 @@
+{
+  "shared_state_plugins": ["mod-kit"],
+  "host_mods": ["marketplace-dashboard"],
+  "yielded_builtin_ids": ["sessions", "next-steps"],
+  "other_builtin_ids": ["decision", "config"],
+  "open_verbs": ["open", "opens", "opening", "focus", "focuses", "read", "reads", "show", "shows", "switch", "switches", "toggle", "toggles"],
+  "panel_words": ["panel", "pane", "square", "tab", "plugin", "skill"]
+}

@@ -1,0 +1,49 @@
+{
+  "public_mods": [
+    "mod-kit",
+    "marketplace-dashboard"
+  ],
+  "public_plugins": [
+    "skills-toolkit",
+    "terminal-setup-macos",
+    "update-readme",
+    "diy-build-companion",
+    "diy-sketchup-mcp",
+    "opencode-sync",
+    "enablement-html-renderer",
+    "prompt-auditor",
+    "no-notes-talk-coach",
+    "marketplace-dashboard",
+    "mod-kit"
+  ],
+  "public_marketplaces": [
+    "young-leaders-tech-marketplace"
+  ],
+  "placeholders": [
+    "plugin"
+  ],
+  "private_term_mods": [
+    "marketplace-dashboard",
+    "mod-kit"
+  ],
+  "left_out_of_public_copy": [
+    "plugins/mod-kit/tests/test_guest_copies.py",
+    "plugins/mod-kit/validators/data/public.private.json",
+    "plugins/mod-kit/validators/data/names.private.json",
+    "plugins/marketplace-dashboard/validators/tests/test_next_steps_data.py"
+  ],
+  "never_read": [
+    "node_modules",
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".DS_Store"
+  ],
+  "not_advice": [
+    "tests",
+    "fixtures",
+    "CHANGELOG.md"
+  ]
+}

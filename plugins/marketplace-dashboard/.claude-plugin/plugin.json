@@ -1,0 +1,12 @@
+{
+  "name": "marketplace-dashboard",
+  "version": "0.55.2",
+  "description": "One pane beside the chat where any installed plugin's panel appears, checked against the mod panel contract. Built-in panels: Session control (every live Claude Code session, with Message, Open and Reload plugins), Decision, Next steps and Config (every installed mod's settings, all edited in place). A plugin gets a panel by shipping a panel file. An optional redact mode hides session names and folders so a screenshot is safe to share.",
+  "author": {
+    "name": "John Conneely"
+  },
+  "license": "MIT",
+  "dependencies": [
+    "mod-kit"
+  ]
+}

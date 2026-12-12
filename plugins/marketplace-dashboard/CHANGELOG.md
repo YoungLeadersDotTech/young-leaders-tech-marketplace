@@ -1,0 +1,233 @@
+# Changelog
+
+All notable changes to the marketplace-dashboard plugin will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.55.2] - 2026-12-12
+
+### Fixed
+- Review round 2 of the pull request that carries 0.55.0 (not released), from the evaluation committee. A link in a guest's tree must be a pull request address on https, spelled once (`PULL_LINK`, `pullLinkHost` in `hooks/tree-contract.ts`): the tree check and the opener both use it, and a link that breaks it is dropped from the tree with a toast that names the panel and the count, instead of one bad address taking the whole tree away. A link to a host you do not use is drawn as plain text with no arrow.
+- The view under a count lists real children only: a fold row such as "3 done tasks" is no longer a line of its own and no longer uses up a slot of the cap.
+- A line in a view is cut to the pane, so a long task title never runs past it.
+- **Show panels from these marketplaces** fails closed: when the Dashboard's settings file cannot be read, every guest panel is held back and the Not shown line says so and what to do, instead of drawing a panel you may have unticked. The unticked line now says to tick the marketplace under Show panels from these marketplaces in the Config panel.
+- The README says the link allowlist is by host (any owner and repository on a host you use opens).
+- Instruction file: AGENTS.md updated
+
+## [0.55.1] - 2026-12-12
+
+### Fixed
+- Review of the pull request that carries 0.55.0 (not released): pressing a line in a node's view selected that child but left the nodes above it closed, so a task under a closed phase had no detail or buttons drawn. The nodes above it are now opened (`revealNode` in `hooks/tree-host.ts`).
+- Instruction file: AGENTS.md updated
+
+## [0.55.0] - 2026-12-12
+
+Panel contract 8 (T-12-49) and the marketplace tick list (T-12-44). A contract change: the host moves straight to 8 and an older guest still draws as before. The Plan panel's plugin, in the same pull request, is the first guest that sends the new keys; no other panel uses them yet.
+
+### Added
+- Panel contract 8. A tree node may carry `view` (its count in brackets is drawn as a link with an arrow, `(done 2/2) ↗`; pressing it opens the node's children one line each, then its buttons, under the tree, and pressing it again closes it) and up to three small `links` (`#71 ↗`, a pull request address: it opens only when it is a `https://host/owner/repo/pull/N` address on github.com or on a host of a marketplace added to Claude Code on this machine). An action may be `terminal`: it opens a new tab of the terminal chosen in Config, in that folder, through the launcher script's new `folder` mode.
+- A setting, **Show panels from these marketplaces** (`hiddenMarketplaces`): every marketplace added to Claude Code is ticked until you untick it, and one you add later is ticked too. An unticked marketplace's panels do not show and do not ask, whatever was answered before and home marketplaces too. They are listed under "Not shown" with the reason, and the Config panel is where to tick it back.
+- The tree limits gain `links` (3), `linkLabel` (24) and `url` (300), matching the panel contract.
+
+### Changed
+- `HOST_CONTRACT` is 8. `Marketplaces to read and trust` keeps its meaning (home and trust, and which files Next steps reads): the new setting is separate, so "show" and "trust" are not one tick.
+- Instruction file: AGENTS.md updated
+
+## [0.54.4] - 2026-12-12
+
+Fixes from the fourth review of the pull request that carries 0.54.0 (not released): a folder opens only when its name has no extension of any kind (the rule had missed one-letter, digit and mixed extensions such as `Thing.a1`), and the claim about a link swapped in after the check is worded to what is covered: the real path of the file that was checked is what is opened, and a parent folder swapped in that moment is not covered.
+
+- Instruction file: no impact
+
+## [0.54.3] - 2026-12-12
+
+Fixes from the third review of the pull request that carries 0.54.0 (not released): a folder opens only when its name has no extension (a folder such as `Update.pkg` or `X.docset` is refused, since macOS can open it as something other than a folder), and what is opened is the real path that was checked, so a file swapped for a link after the check cannot change it (a parent folder swapped in that moment is not covered). Both are tested.
+
+- Instruction file: no impact
+
+## [0.54.2] - 2026-12-11
+
+Fixes from the second review of the pull request that carries 0.54.0 (not released): a refusal says why ("Not opened: only a document or a plain folder opens from here") and a path that cannot be read says "Could not open it", where both used to say "Could not open the file"; the open guard is tested on a folder, on a link to a script and on a missing path; the README says which files open.
+
+- Instruction file: no impact
+
+## [0.54.1] - 2026-12-11
+
+Fixes from the review of the pull request that carries 0.54.0 (the changes are described under 0.54.0, which has not been released): the host opens only a document file or a folder that is not a bundle, because a plain `open` would launch an app or run a script, and says "Could not open the file" for anything else (tested on an app bundle, a `.command` script and a document); the README says so.
+
+- Instruction file: no impact
+
+## [0.54.0] - 2026-12-11
+
+Panel contract 7 (T-12-43), released with mod-kit 1.18.0 and the plugin that ships the Plan panel. The contract is broken on purpose: no panel outside this marketplace uses a tree action yet, and no guest in it other than the Plan panel sends an `open` action.
+
+### Changed
+- An `open` action of a tree node now runs plain `open <path>`, so a file opens in the app the person has chosen for it (a plan in a Markdown editor, a `state.json` in a browser) and a folder opens in Finder. It used to run `open -t`, which forced the text editor.
+- A plain `open` would launch an app or run a script, so the host first asks what the path really is (a link is followed) and opens only a document file (md, txt, json, yaml, csv, log, pdf and a few more) or a folder whose name has no extension. An app, a `.command` or `.sh` script, an installer or a link to one is refused with a toast that says why.
+- A selected node's buttons are drawn first, above its detail text, so they are on screen without scrolling past a long preview.
+- The Dashboard draws panels up to contract 7; a panel that names a later one still says it needs a newer Dashboard.
+
+## [0.53.5] - 2026-12-11
+
+Fixes from the review of the pull request that carries 0.53.4 (they are described under 0.53.4, which has not been released): the empty-list note is the generic "nothing to tick yet" (it is shared by every list setting, not only marketplaces); the sync's generated-types check matches only files inside the folder; the README says what the empty row shows.
+
+- Instruction file: no impact
+
+## [0.53.4] - 2026-12-11
+
+### Changed
+
+- **A list setting with nothing to tick says so.** Under Marketplaces to read and trust, with no marketplace added to Claude Code, the Config panel now shows "nothing to tick yet: none have been added" instead of an empty row (`emptyListNote` in `hooks/config-panel.ts`, with a test).
+- **A wiring test for the marketplace list.** A marketplace added to Claude Code with nothing installed from it appears as a tick (host-wiring test, both surfaces; review note on 0.53.2).
+- The public sync (`scripts/sync_public_marketplace.py`) leaves out `.claude-plugin/types`, the folder the engine writes in a live session, so it can no longer carry a private word into the copy or stop the sync (test in `tests/sync`). No change to what this plugin ships.
+
+## [0.53.3] - 2026-12-11
+
+Fixes from the review of the pull request that carries 0.53.2 (they are described under 0.53.2, which has not been released): a failed read of Claude Code's list of added marketplaces no longer stops the refresh, the installed marketplaces are still offered; AGENTS.md now says the list holds every added marketplace.
+
+## [0.53.2] - 2026-12-11
+
+### Fixed
+
+- **Marketplaces to read and trust lists every marketplace on the machine.** It used to offer only marketplaces that an installed plugin with a panel came from, so a marketplace Claude Code had added but nothing was installed from could not be ticked, and on a new install the list was empty while Next steps said to tick one there. The list now also holds every name in Claude Code's own list of added marketplaces (`marketplaceChoices` in `hooks/next-steps.ts`, with tests). A name that is not a plain marketplace name is dropped, and an unreadable list gives the installed ones as before. Seen live: a clean config with nothing installed offered the one marketplace it knew.
+
+## [0.53.1] - 2026-12-11
+
+Fixes from the review of the pull request that carries 0.53.0 (they are described under 0.53.0, which has not been released).
+
+### Fixed
+- Next steps names the marketplace that supplied each step, also when the install marketplace has no file.
+- The old Next steps marketplace is read for steps only and never becomes a home marketplace.
+- One bad entry in a stored pick list is dropped on reading, not the whole list; a pin for the removed Mod check row is dropped.
+- The **Open Mod check at session start** words no longer point at the removed row.
+
+### Release
+- Marketplace top: 2.34.889.
+
+## [0.53.0] - 2026-12-11
+
+**Every setting of the Dashboard is a tick or a pick, Next steps merges the ticked marketplaces, the Mod check row is gone and mod-kit's validator holds the rule.** Tests first.
+
+### Changed
+- **Pinned panels and Preferred panel order are ticks of the Dashboard's own panels.** They are ordered lists: the panels are kept in the order you tick them (the Config panel numbers the ticked ones), and you re-order by unticking and ticking again. A value an older version stored as comma text is read as the same list, and one bad entry in a stored list is dropped on reading, never the whole list (a write with a bad entry is refused). A pin for the removed Mod check row is dropped.
+- **One setting for marketplaces: Marketplaces to read and trust (`marketplaces`).** It replaces Next steps marketplace (`nextSteps`) and More home marketplaces (`homeMarketplaces`). It is ticks of the marketplaces this session's plugins came from; none ticked is the marketplace the Dashboard was installed from, which is always read and always home. Next steps reads each ticked marketplace's next steps file and draws them together: a step is drawn once, from the first marketplace to name its id, and its install command and its "Not in <marketplace> yet" line name the marketplace it came from. The open-PR check is for the first marketplace with a file (normally the install marketplace). A panel from a ticked marketplace shows without asking. What an older install stored in `homeMarketplaces` is read as the ticks until you tick something, and stays in the file; what it stored in `nextSteps` is read for Next steps only, never trusted as a home marketplace, until you tick something.
+- **No setting of the Dashboard is typed.** The Config panel no longer draws a field for any setting of this Dashboard or mod-kit; the only text settings left (`feed`, `one`) are the ones the pane writes itself. mod-kit's MOD-CONFIG-009 holds this as shipped.
+- The Next steps "no marketplace" line says to tick one in the Config panel. The "setting is not a marketplace name" line is gone with the typing: a hand-edited value that is not a name is ignored.
+
+### Fixed (pull request review)
+- When the install marketplace has no next steps file and a ticked one has, the steps, their install commands and the "Not in <marketplace> yet" line name the marketplace that supplied them (every step now carries its marketplace).
+- The **Open Mod check at session start** setting no longer tells you to press Open on a Mod check row.
+
+### Removed
+- **The Mod check row** (the owner's decision D-30, 2026-12-11): its panel, its **Details** button, its three read-only checks and the first-draw run that only fed them (`hooks/mod-check.ts`), its square and its help line. `mod-check` is no longer a built-in panel id. mod-kit's own Mod check pane stays and opens at session start with **Open Mod check at session start**; no command or button opens it on request.
+
+### Release
+- Marketplace top: 2.34.889.
+
+## [0.52.0] - 2026-12-10
+
+**A plugin that ships a mod declares its settings in panel.json, the Config panel shows them under the plugin with an `i` mark on every row, no setting is free text for a guest, and the all button flips.** Tests first.
+
+### Added
+- **Panel contract 6: guest settings.** A guest's `panel.json` may carry `settings` (key, title, type, choices or `choicesFrom`, default, description, `details`, `takesEffect`). The Dashboard keeps each value in its `settings.json` under `<plugin>.<key>`, lists them in the Config panel under the plugin and edits them there only. The guest reads its own through `$.modKit.settings({ plugin })` as plain data and lays them over its declared defaults, so with no Dashboard it runs on them. `hooks/guest-settings.ts` (the declaration check, rows, the set and the carry-over), `hooks/guest-store.ts` (the file) and `HOST_CONTRACT` 6.
+- **No setting is free text.** A guest's setting is a tick (`boolean`), one pick from a list (`choice`) or several ticks from a list (`multichoice`, one tick a line). A number is a choice of steps. A list is fixed (`choices`) or filled by the Dashboard (`choicesFrom`: `installed-marketplaces` or `panels`). `string` and `number` are refused with a plain reason.
+- **One-time carry-over.** The first time the Dashboard sees a guest that declares settings it copies the old `userConfig` values from Claude Code's settings into its file (the plugin is then listed under `_migrated`, so it is done once). A value that is not one of the choices (a typed path, say) is left out, the setting is on its default and a toast says so once.
+- **The `i` info mark.** Every setting row has an `i` at column 2, with the label at column 4 as before. The engine documents no hover for a pane, so it is pressed: it opens a block under its row saying what the setting does and when a change takes effect (one open at a time, a second press closes it). A mod that gives no details shows its description, else a sentence made from its title, and says "not stated by the plugin" for when it takes effect.
+- **Every setting here says what it does and when it takes effect** (`details`, `takesEffect` on all fourteen).
+
+### Changed
+- **The all button flips.** It reads `Turn all off` when every square is on and turns them all off; in any other state (none, some, one) it reads `Turn all on` and turns them all on. The rows are packed for the wider word whichever is drawn, so a press never moves a square. With every square off the squares are still drawn, so one can be ticked back.
+- **A free-text or number setting of a mod this Dashboard does not own is read-only.** It shows its value and "set in Claude Code's own settings". Toggles and choices of those mods still change in place. This Dashboard's own free-text settings (`sticky`, `order`, `nextSteps`, `homeMarketplaces`) are unchanged and are the next pass.
+- A panel that declares settings and cannot be drawn for want of a newer Dashboard or mod-kit says so in fixed words and adds "The plugin runs on its default settings until then."
+- `schemas/mod-panel.schema.json` (and the panel contract original) gains `settings`; `RULES_FINGERPRINT` follows it.
+
+## [0.51.0] - 2026-12-10
+
+**The Config panel lists every installed mod's settings and edits all of them in place, and this Dashboard's own settings no longer appear on Claude Code's /config page.** Tests first.
+
+### Changed
+- **Every setting, edited in the panel.** The panel lists every installed mod, Claude Code's own built-in mods included, and no longer ends a group with "N more: change them in /config". A toggle or a choice steps on a press; a text or number setting is a field you type in and send with Enter (a number must be one, a word or a blank is refused with a toast and changes nothing). The engine's own rows, a secret-looking key or label and the pane's own view, feed and one-at-a-time keys are still left out.
+- **One Pane colours.** It is a single setting, shown once, that colours the Dashboard and the Mod check pane: both read the one stored value, and mod-kit alone uses `claude-code`.
+- **The settings live in `settings.json` in the Dashboard folder, not in plugin.json `userConfig`.** Claude Code lists every `userConfig` field on its own /config page and a mod cannot hide one (the plugin manifest reference has no flag for it), so the thirteen settings of this Dashboard moved to `hooks/settings.ts` (one table) and `hooks/settings-store.ts` (read and write). mod-kit's `openOnStart` moved the same way. The first time the file is missing, the values an older install kept in Claude Code's own settings (`pluginConfigs`) are carried over, so nobody loses a setting. A file that exists but cannot be read counts as unreadable, never as defaults, so Redact names still fails closed. Other plugins' settings stay in Claude Code and are edited from the panel through it.
+- **Hints say "the Config panel".** The pins footer, the Use Config instead button and toast, and the typing-off messages no longer send you to /config.
+- **A pin held by managed settings is gone.** Managed settings could lock only a `userConfig` field, so a pin lock no longer exists; the pure lock logic is kept for the pin helpers.
+
+### Fixed
+- **A leftover panel name drew a red row.** A plugin that renamed a panel (from `old-plan` to `plan`) still had its old copy in the plugin cache registering the old name in the same session, and /reload-plugins does not clear it, so "Not shown" listed it. A registration under an id its plugin no longer declares is now ignored. A panel registered by a plugin that declares nothing for it is still listed, in plain words: "a plugin registered this panel, but no installed plugin lists it, so it is not shown".
+
+### Tests
+- `settings`, `settings-store` and `config-panel` tests (the table, migration from the old install, unreadable file, two quick writes, one Pane colours, typed values); wiring tests for the panel (built-in mods listed, every kind editable, nothing cut, own settings never asked of Claude Code) and for the leftover panel name.
+
+## [0.50.3] - 2026-12-10
+
+**Redact leaks closed, Next steps easier to read and act on, rename files off unless asked for.** Final public-ready fix pass.
+
+### Fixed
+- **Redact: a reply's free text.** With redact on, a reply's `Doing` and `Needs` show as `details hidden` (they are another session's own words, which swapping known names cannot clean). A `Not sent` line no longer repeats the name or id you typed. "Opened ... in a new tab" and "No tab found for ..." mask a name no list holds. A folder called `app` no longer corrupts "Allow the app running Claude Code".
+- **Redact numbering.** A session only the fresh read has is `a session`, never a number, so a toast cannot say a different `Session N` from the table.
+- **Rename files.** They are for a plugin that suggests names and applies them, which the public marketplace lacks. The new **Rename suggestions from another plugin** setting (`renameSuggestions`) is off by default; off, the Dashboard writes nothing to the session-titles folder and reads nothing from it, and `titleSessions` no longer queues renames. The README and the manifest say it needs that plugin.
+- **A read failure** (a `panel.json` that cannot be read) is said in fixed words with the fix, never as the engine's own `HooksError` text; the Next steps and Mod check failure messages no longer carry it either.
+- **Next steps**: every group's titles start in one column, the command sits one step in under its title (muted, cut with an ellipsis when wider than the pane, and Copy still copies all of it), the summary ends "Copy a command, then paste it in the chat.", and `Core` is `Everyday tools`.
+- **Words explained**: a line under the view buttons says what Feed and One at a time are, one under the session table says what `Id` and `Where` mean, and Mod check says what it checks. A pinned heading carries one bracketed note: `Session control (3, pinned)`.
+- No compiled `.js` twins; `tsconfig.json` sets `noEmit`. The Dashboard passes mod-kit's validator, now with the private-word rule run on the public copy by the sync.
+
+### Tests
+- Redact tests for a reply, the typed name, the new masking and the stable numbering; wiring tests for the one label column, the cut command, the hint, rename files off by default and on; heading, read-failure and pinned-note tests.
+
+## [0.50.2] - 2026-12-10
+
+**Redact mode covers every line and every press still works; Next steps is one row and one Copy button a step.** Fixes from the second public-ready pass.
+
+### Fixed
+- **Redact and tab titles.** With redact on, tmux tabs were retitled `Session N`, so Open (which finds the tab by its name) found nothing. No tab title is set while redact is on; presses are unchanged.
+- **Redact read a stale list and failed open.** Lines are now masked against the table's names and the fresh read of the press, an unreadable `/config` counts as redact on, and a name no list holds is masked by the shape of its line and any folder path. Swaps run on the raw text before it is cleaned, and short or digit-only names are left alone.
+- **README** now says what redact masks and what stays real.
+- **Next steps**: one row a step with its command and one Copy button beside it, one "N not installed" count, ready steps marked, no "open the Dashboard" step inside the Dashboard, a blank line above each group, `Authors: tools for building plugins`, shorter step titles. Install commands wrap after a hyphen or `@`.
+- **Session control**: a `View:` label before Feed and One at a time, and the session table starts at column 4 (the reload mark is at most 3 columns, `+` for ten or more).
+- The panel title is `Marketplace Dashboard`; private words are gone from the tests, fixtures and comments.
+
+### Tests
+- Redact tests for Message, Reload all, the typing-off copy, Open, a stale read and a failed read; new Next steps, layout and reload-mark tests.
+
+## [0.50.1] - 2026-12-10
+
+**Fixes from the design and mods evaluations of 0.50.0: redact mode now covers every line the Dashboard says, and a public install no longer shows a maintainer's queue.**
+
+First, a check on the design evaluation's screenshots: they were taken on the owner's own configuration, so the install commands, the "installed but turned off" rows, the "0 of 14 steps ready" count and the list of eight panels "declared, not registered" came from that machine's installs and another marketplace's own steps file, not from a public install. The Next steps panel names the marketplace the Dashboard was installed from and reads that marketplace's file; a test now shows a marketplace whose file does not ask for pull requests draws no PR line, runs no `gh` and installs from its own name. What was genuine for a public reader is fixed below.
+
+### Fixed
+- **Redact mode: the Open press, Reload plugins, Message and Rename no longer say a real name.** Toasts, the result line under a row, the answer to `/message-session` and the rename lines all go through one helper, `redactText` in `hooks/redact.ts`. It swaps each session's label, name, folder, working folder and tmux name for the name the table draws, whole names only (a short label such as `dev` no longer cuts `device` or `dev-server`; the longest name goes first). The old scrub split and joined the text on each label. A rename suggestion draws as `Option N` and its toasts name nothing. Tab titles set on a tmux session carry the drawn name (`titleSessions` with redact on). What a press does is unchanged: the tab is still found by the real name.
+- **A public install no longer shows the marketplace's pull requests.** The PR list, the "Help approve" rows and the `gh` runs now happen only when the marketplace's next-steps file says `"approvalPrs": true`. A marketplace that wants the list sets it; the public one does not.
+- **Next steps draws an install command once.** A step whose plugin is not installed says `not installed: copy Install <plugin> below` and the command is in the Copy list; a command past the list's ten stays in its row. The headline now says what to do (`copy an Install line below`).
+- **A panel that did not load says so in plain words**: `its panel did not load: reload plugins, or turn mods on`, not `declared, not registered`.
+- The schema's `$id` names the public repository, not an internal host.
+
+### Changed
+- The Dashboard's tests and fixtures hold no session name from a real machine, and no plan, board or worker vocabulary; the test that called a deleted skill now calls `show-dashboard`. Comments no longer name the build plan.
+- README: Open and a background session's new tab use the real name to find or title the tab (only what is said is masked).
+- Instruction file: no impact
+
+**The Dashboard is ready for the public marketplace: it holds nothing about plan, board or worker panels, and has a redact mode.**
+
+### Removed
+- The built-in plan, board and worker panels, the plan tree, Open in, PR state, the plan marker and the plan loader, and the plan skill. Those panels ship with the plugins they belong to, as ordinary guest panels.
+- The plan-order and board-path settings, the sort button, the Dashboard's own `panel.json`, the list of plan plugins, the old home-marketplace seed and the handling of a prefixed copy of a plugin.
+- Session control's plan line and the tool-call count line. Session control holds nothing about plans.
+
+### Added
+- **Redact names** (`redact`, off by default): Session control draws `This session` and `Session 2`, `Session 3` in place of each name, with no folder, so a screenshot is safe to share. Presses still act on the real sessions. `hooks/redact.ts`, with tests written first.
+
+### Changed
+- The sticky default is `sessions`. Message text says "the Dashboard" and "<what you need from the sender>" instead of a board's name. The session list atom is `sessionList` (its stored value resets once).
+- README, AGENTS.md and the manifest description are rewritten for a reader who has only this plugin and `mod-kit`. Comments, tests and fixtures no longer carry words a public reader does not have, and the Dashboard passes `mod-kit`'s MOD-GATE and MOD-PUBLIC rules with nothing allow-listed.
+- Kept, with the reason: the rename suggestion and tab titles still write the files another plugin's hook may apply (both off or silent without one), and the Decision panel still reads the file a question hook writes (it draws nothing without one).
+
+## [0.49.1] - 2026-12-09
+
+### Fixed
+- The Mod check row could stick on "Checking"; it now always ends in a pass or a failure.
+
+## Earlier versions (0.1.0 to 0.49.0)
+
+The Dashboard grew from a plan pane into the host for any plugin's panel: the guest-panel contract (versions 1 to 5, including a second panel per plugin and trees), display consent, the panel order and pins, Session control with Message, Open, Reload plugins and Reload all, the Decision panel, Next steps, Mod check and Config. The full history of those versions is in this repository's git log; it is not repeated here because most of it describes panels that now ship with other plugins.

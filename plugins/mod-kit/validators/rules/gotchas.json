@@ -1,0 +1,159 @@
+{
+  "domain": "gotchas",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-ENV-001",
+      "claim": "Every $.env.get call spells its variable name as a literal.",
+      "kill_condition": "A $.env.get call in hooks/ takes a name that is not a quoted literal (a variable, or a template that builds the name).",
+      "severity": "fail",
+      "check": "env_literal",
+      "sources": ["gotchas.md: must take a literal name at the call site"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-STATE-001",
+      "claim": "Every $.state call names its atom with a literal or a constant declared in the same file.",
+      "kill_condition": "A $.state get, set, update, delete or list call in hooks/ takes an identifier that is neither a const object in the file nor an import (a helper parameter).",
+      "severity": "fail",
+      "check": "state_literal",
+      "sources": ["gotchas.md: (and the other calls the engine lists)", "hooks/guest.ts: A state or env call takes a literal at its call site"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-FS-001",
+      "claim": "A folder is kind 'dir' in code and in test stubs.",
+      "kill_condition": "hooks/ or tests/ compares or sets a kind of 'directory'.",
+      "severity": "fail",
+      "check": "kind_dir",
+      "sources": ["gotchas.md: report a folder as `kind: 'dir'`, never `'directory'`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-FS-002",
+      "claim": "A mod never calls a delete on $.fs.",
+      "kill_condition": "hooks/ calls $.fs.delete, remove, unlink, rm or rmdir.",
+      "severity": "fail",
+      "check": "fs_no_delete",
+      "sources": ["gotchas.md: `$.fs` has no delete."],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-STUB-001",
+      "claim": "A not-placed ui.open stub carries a reason.",
+      "kill_condition": "A test's on('ui.open', ...) stub holds an object with isPlaced: false and no reason (and no spread that could supply one).",
+      "severity": "fail",
+      "check": "stub_not_placed",
+      "sources": ["gotchas.md: a not-placed `ui.open` needs a `reason`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-STUB-002",
+      "claim": "A process.run result stub carries both truncation flags.",
+      "kill_condition": "A test's on('process.run', ...) stub holds an object with exitCode and stdout that lacks isStdoutTruncated or isStderrTruncated (and no spread that could supply them).",
+      "severity": "fail",
+      "check": "stub_process_result",
+      "sources": ["gotchas.md: a `process.run` result needs `isStdoutTruncated` and `isStderrTruncated`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-PANE-001",
+      "claim": "A mod that draws a pane has a wiring test at 62 columns.",
+      "kill_condition": "hooks/ has a ui.render hook or a $.ui.open call and no file in tests/ names 62.",
+      "severity": "warn",
+      "check": "pane_62_test",
+      "sources": ["mod-builder SKILL.md Step 5: a wiring test at 62 columns", "references/pane-design.md: Test it, a wiring test at 62 columns"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-PANE-002",
+      "claim": "No width constant in a mod is wider than the owner's 62-column pane.",
+      "kill_condition": "hooks/ assigns a number over 62 to a constant named for a width, columns or cols, or falls back to one when bodyColumns is missing.",
+      "severity": "warn",
+      "check": "fixed_width",
+      "sources": ["gotchas.md: Size a pane's list from `e.props.scroll.bodyRows` and its width from `e.props.bodyColumns`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-PANE-003",
+      "claim": "A pane uses theme keys, never an ansi: colour.",
+      "kill_condition": "hooks/ holds a string that starts with ansi:.",
+      "severity": "fail",
+      "check": "ansi_colour",
+      "sources": ["gotchas.md: an `ansi:` colour is refused"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-PANE-004",
+      "claim": "A pane is sized from its own room, never from the whole surface.",
+      "kill_condition": "hooks/ reads .viewport, other than the terminal's width handed straight to a function as an argument (f(e.viewport.columns)), which words where the pane sits and sizes nothing.",
+      "severity": "warn",
+      "check": "viewport",
+      "sources": ["gotchas.md: `e.viewport` is the whole surface, not the pane's room"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-OPEN-001",
+      "claim": "Nothing that can throw runs before a session.start hook's first open.",
+      "kill_condition": "A session.start hook calls $.store, $.session.id, $.fs or $.process outside a try and with no .catch before the first call that opens a pane (found through helpers in the same file).",
+      "severity": "warn",
+      "check": "first_open",
+      "sources": ["gotchas.md: A hook that throws is skipped and the call goes on", "mod-builder SKILL.md Step 3: Open first"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-HOOK-001",
+      "claim": "A module registers at most one tool.call hook with no matcher.",
+      "kill_condition": "hooks/ holds a second on('tool.call', hook) whose second argument is not an options object.",
+      "severity": "fail",
+      "check": "tool_call_matcher",
+      "sources": ["gotchas.md: refuses a second `on('tool.call', hook)` with no matcher"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-NOUN-001",
+      "claim": "A plugin noun is only called, never read as a value.",
+      "kill_condition": "hooks/ reads a noun listed in data/gotchas.json (for example $.modKit) without calling a method on it.",
+      "severity": "fail",
+      "check": "noun_as_value",
+      "sources": ["gotchas.md: refuses `const kit = $.modKit`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-PROMPT-001",
+      "claim": "A mod never submits a prompt that starts with a slash.",
+      "kill_condition": "hooks/ calls $.prompt.submit with a literal text starting with /.",
+      "severity": "fail",
+      "check": "prompt_slash",
+      "sources": ["gotchas.md: `$.prompt.submit` refuses a text that starts with `/`"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-MANIFEST-001",
+      "claim": "plugin.json has no types key.",
+      "kill_condition": "The manifest holds a types key.",
+      "severity": "fail",
+      "check": "manifest_types",
+      "sources": ["gotchas.md: Leave the key out: the claude.ai plugin sync refuses it (validator check C129)"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-MANIFEST-002",
+      "claim": "plugin.json lists no skills entry for the default skills folder.",
+      "kill_condition": "The manifest's skills list holds skills, ./skills or ./skills/.",
+      "severity": "warn",
+      "check": "manifest_skills",
+      "sources": ["gotchas.md: A `skills` entry in `plugin.json` that points at the default `skills/` folder loads no extra skills"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-TYPES-001",
+      "claim": "The state contract starts with export type, ends with something other than export {} and imports nothing.",
+      "kill_condition": "types/index.d.ts starts with anything but export type, ends with export {}, or has an import.",
+      "severity": "fail",
+      "check": "state_contract",
+      "sources": ["gotchas.md: must start with `export type ...` and must not end with `export {}`"],
+      "last_verified": "2026-12-06"
+    }
+  ]
+}

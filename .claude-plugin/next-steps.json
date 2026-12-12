@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "source": "This marketplace's next steps. Generated from the source marketplace; do not edit by hand. Every step names a plugin and skill this marketplace ships. Read by the Dashboard's Next steps panel from the marketplace it was installed from; approval is read at run time from the manifest and the open PRs, never stored here.",
+  "steps": [
+    {"id": "open-dashboard", "title": "Open the Dashboard beside the chat", "skill": "marketplace-dashboard:show-dashboard", "plugin": "marketplace-dashboard", "group": "core"},
+    {"id": "terminal-setup", "title": "Set up your macOS terminal", "skill": "terminal-setup-macos:terminal-setup-install", "plugin": "terminal-setup-macos", "group": "core"},
+    {"id": "refresh-readme", "title": "Refresh a README", "skill": "update-readme:update-readme", "plugin": "update-readme", "group": "core"},
+    {"id": "enablement-html", "title": "Turn notes into an HTML guide", "skill": "enablement-html-renderer:enablement-html-renderer", "plugin": "enablement-html-renderer", "group": "core"},
+    {"id": "talk-coach", "title": "Learn a talk without notes", "skill": "no-notes-talk-coach:no-notes-talk-coach", "plugin": "no-notes-talk-coach", "group": "core"},
+    {"id": "diy-build", "title": "Plan or resume a DIY build", "skill": "diy-build-companion:diy-continue", "plugin": "diy-build-companion", "group": "core"},
+    {"id": "build-mod", "title": "Build or change a mod", "skill": "mod-kit:mod-builder", "plugin": "mod-kit", "group": "authors"},
+    {"id": "build-skill", "title": "Build or check a skill", "skill": "skills-toolkit:skills-toolkit", "plugin": "skills-toolkit", "group": "authors"},
+    {"id": "audit-prompts", "title": "Audit skills, agents and prompts", "skill": "prompt-auditor:audit", "plugin": "prompt-auditor", "group": "authors"},
+    {"id": "opencode-sync", "title": "Keep agents portable to OpenCode", "skill": "opencode-sync:opencode-sync", "plugin": "opencode-sync", "group": "authors"}
+  ]
+}

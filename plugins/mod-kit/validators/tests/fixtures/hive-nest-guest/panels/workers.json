@@ -1,0 +1,8 @@
+{
+  "id": "workers",
+  "title": "Drone Lanes",
+  "contractVersion": 4,
+  "requiredState": [],
+  "sourceMarketplace": "acme-work",
+  "description": "Each Drone Lane lane of the Hive Nest board: what it is doing, its check-in and handoff, the session working it, and whether it needs a plugin reload."
+}

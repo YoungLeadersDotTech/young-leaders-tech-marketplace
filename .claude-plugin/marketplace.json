@@ -1,6 +1,6 @@
 {
   "name": "young-leaders-tech-marketplace",
-  "version": "1.5.35",
+  "version": "1.5.36",
   "description": "Personal Claude Code plugin marketplace",
   "owner": {
     "name": "Young Leaders Tech",
@@ -60,6 +60,18 @@
       "source": "./plugins/no-notes-talk-coach",
       "version": "1.1.0",
       "description": "Learn a talk off without notes: turns a deck or script into a rehearsal pack and an offline HTML coach with a chapter map, cue words, a timed drill, a self-quiz and a plan that counts back from talk day. Tailored for ADHD, useful for all."
+    },
+    {
+      "name": "mod-kit",
+      "source": "./plugins/mod-kit",
+      "version": "1.19.1",
+      "description": "Shared kit for Claude Code mods: a Mod check pane that shows on screen whether this session can run mods, the panel registry ($.modKit) the marketplace dashboard reads, the building blocks every mod reuses, and eval-design, a designer evaluator for web pages, HTML tools, slides, mod panes and terminal layouts."
+    },
+    {
+      "name": "marketplace-dashboard",
+      "source": "./plugins/marketplace-dashboard",
+      "version": "0.55.2",
+      "description": "One pane beside the chat where any installed plugin's panel appears, checked against the mod panel contract. Built-in panels: Session control (every live Claude Code session, with Message, Open and Reload plugins), Decision, Next steps and Config (every installed mod's settings, all edited in place). A plugin gets a panel by shipping a panel file. An optional redact mode hides session names and folders so a screenshot is safe to share."
     }
   ]
 }

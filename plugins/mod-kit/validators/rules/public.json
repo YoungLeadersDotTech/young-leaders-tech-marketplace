@@ -1,0 +1,42 @@
+{
+  "domain": "public",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-PUBLIC-001",
+      "claim": "A mod published to the public marketplace names no plugin, skill or marketplace outside the public list in any file the public copy ships.",
+      "kill_condition": "A mod named in public_mods (data/public.json) ships a file (anything the public copy holds: hooks, skills, scripts, data, panel files, README, plugin.json description; internal-only blocks, tests, fixtures, the changelog and the files in left_out_of_public_copy are left out) that holds /<plugin>:<skill>, Skill(\"<plugin>:<skill>\"), a backticked <plugin>:<skill> in Markdown, or <plugin>@<marketplace> with a plugin not in public_plugins, or a plugin or marketplace around the mod that is not public.",
+      "severity": "fail",
+      "check": "public_names",
+      "sources": [
+        "gotchas.md: A mod published to the public marketplace may name only public plugins",
+        "public-ready audit 2026-12-09"
+      ],
+      "last_verified": "2026-12-09"
+    },
+    {
+      "id": "MOD-PUBLIC-003",
+      "claim": "A published mod's tests and fixtures call only skills that the mod, or a public plugin beside it, still ships.",
+      "kill_condition": "A file under tests/ or fixtures/ of a mod named in public_mods calls <plugin>:<name> (skill:, command:, Skill(), the first argument of a call, or a typed /<plugin>:<name>) for the mod or a public plugin beside it, and that plugin has no skills/<name>/SKILL.md or commands/<name>.md.",
+      "severity": "fail",
+      "check": "own_skill_calls",
+      "sources": [
+        "mods eval 2026-12-10 (M15): a Dashboard test still called a skill the deletion pass removed"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-PUBLIC-002",
+      "claim": "A mod kept free of private words ships none of them in any file a public reader sees, comments, tests, fixtures, file names and the manifest author included.",
+      "kill_condition": "A mod named in private_term_mods has, outside an internal-only block, a line or a file path that holds one of the private_terms (data/public.private.json, which the public copy does not carry), in any file except those in never_read. A file the rule cannot read (a link, over 2 MB, a NUL byte, not UTF-8) is itself a finding, and the rule says so when the copy has no term list.",
+      "severity": "fail",
+      "check": "private_terms",
+      "sources": [
+        "gotchas.md: A public mod's comments, tests and fixtures carry private words too",
+        "public-ready deletion pass 2026-12-10",
+        "public-ready fix pass 2026-12-10 (N7 to N9): every file is read by default, and the term list is not shipped"
+      ],
+      "last_verified": "2026-12-10"
+    }
+  ]
+}

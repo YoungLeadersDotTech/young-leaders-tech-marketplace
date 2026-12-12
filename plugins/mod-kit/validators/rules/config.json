@@ -1,0 +1,109 @@
+{
+  "domain": "config",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-CONFIG-001",
+      "claim": "Every userConfig key in plugin.json is read somewhere in the mod's hooks.",
+      "kill_condition": "A key under userConfig in plugin.json appears as a word in no hook of hooks/ (comments left out).",
+      "severity": "warn",
+      "check": "config_dead",
+      "sources": [
+        "gotchas.md: A setting declared under `userConfig` that no hook reads",
+        "public-ready audit 2026-12-09"
+      ],
+      "last_verified": "2026-12-09"
+    },
+    {
+      "id": "MOD-CONFIG-002",
+      "claim": "Every setting a hook reads by a literal key is declared in plugin.json.",
+      "kill_condition": "In a mod that declares userConfig: a hook reads options.<key> in a register(on, options) callback, or a literal /config row of the mod's own plugin ('<plugin>.<key>' beside .key === or $.config.set), for a key plugin.json does not declare under userConfig. In a mod that declares none: an options.<key> read.",
+      "severity": "fail",
+      "check": "config_undeclared",
+      "sources": [
+        "gotchas.md: A setting declared under `userConfig` that no hook reads"
+      ],
+      "last_verified": "2026-12-09"
+    },
+    {
+      "id": "MOD-CONFIG-003",
+      "claim": "A mod that declares no userConfig never sends a person to /config.",
+      "kill_condition": "A hook's code (comments left out) says /config while plugin.json has no userConfig key.",
+      "severity": "fail",
+      "check": "config_dead_pointer",
+      "sources": [
+        "gotchas.md: Claude Code lists every `userConfig` field in /config and a mod cannot hide one",
+        "Config panel pass 2026-12-10"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-004",
+      "claim": "A plugin whose settings live in the Dashboard's settings file declares no userConfig.",
+      "kill_condition": "plugin.json declares a userConfig key in a plugin named under own_store in data/config.json.",
+      "severity": "fail",
+      "check": "config_own_store",
+      "sources": [
+        "gotchas.md: Claude Code lists every `userConfig` field in /config and a mod cannot hide one",
+        "Config panel pass 2026-12-10"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-005",
+      "claim": "A setting is declared by one of the plugins that ship together, not by two.",
+      "kill_condition": "A userConfig key of this plugin is also a userConfig key of another plugin that data/config.json lists beside it in ships_together.",
+      "severity": "fail",
+      "check": "config_twin",
+      "sources": [
+        "Config panel pass 2026-12-10: Pane colours was declared by the Dashboard and by mod-kit and showed twice"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-006",
+      "claim": "A setting a guest declares in panel.json is not also a userConfig key.",
+      "kill_condition": "A key under settings in panel.json (panel contract 6) is also a key under userConfig in plugin.json.",
+      "severity": "fail",
+      "check": "settings_twice",
+      "sources": [
+        "gotchas.md: Claude Code lists every `userConfig` field in /config and a mod cannot hide one",
+        "Guest settings pass 2026-12-10"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-007",
+      "claim": "Every setting in panel.json is an object with its own key, a type of boolean, choice or multichoice, its choices where it is a pick, and a default of that type.",
+      "kill_condition": "panel.json settings is not a list, or a setting in it has no key, repeats a key, has a type outside boolean, choice and multichoice (a free type is MOD-CONFIG-009), has no default, has a default of another type, is a pick with fewer than two choices or both or neither of choices and choicesFrom, or has a default that is not among its choices.",
+      "severity": "fail",
+      "check": "settings_form",
+      "sources": [
+        "Guest settings pass 2026-12-10: a guest with no Dashboard runs on its declared defaults"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-008",
+      "claim": "Every setting in panel.json says what it does and when a change takes effect.",
+      "kill_condition": "A setting in panel.json settings has no details, or no takesEffect, or one of them is blank.",
+      "severity": "fail",
+      "check": "settings_words",
+      "sources": [
+        "Config panel info mark, 2026-12-10"
+      ],
+      "last_verified": "2026-12-10"
+    },
+    {
+      "id": "MOD-CONFIG-009",
+      "claim": "No setting is free text: every one is a tick, a pick from a list, or several ticks from a list.",
+      "kill_condition": "A setting in panel.json has a type of string, text or number, or a settings table (hooks/settings.ts) of a plugin named under own_store has a setting of kind text that data/config.json does not list under free_text_next_pass.",
+      "severity": "fail",
+      "check": "settings_free_text",
+      "sources": [
+        "Guest settings pass 2026-12-10: nobody should have to free-text a config, because what if it is wrong"
+      ],
+      "last_verified": "2026-12-10"
+    }
+  ]
+}
