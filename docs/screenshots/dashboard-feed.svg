@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="854" height="439" viewBox="0 0 854 439" role="img" aria-label="Dashboard: every panel in one list (illustration)">
+<rect width="854" height="439" rx="10" fill="#1e1f29"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
+<text x="427.0" y="23" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">Dashboard: every panel in one list</text>
+<line x1="347.6" y1="40" x2="347.6" y2="411" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
+<text x="36.8" y="56" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">where are we on the garden plan?</text>
+<text x="20.0" y="94" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Phase 3 is done.</text>
+<text x="20.0" y="113" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Two tasks in phase 4 are open.</text>
+<text x="20.0" y="132" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The Dashboard pane has the tree.</text>
+<text x="20.0" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
+<text x="364.4" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard</text>
+<text x="364.4" y="75" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Feed</text>
+<text x="398.0" y="75" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> shows every panel in one list.</text>
+<text x="364.4" y="113" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Session control (pinned) ────────────────────────────</text>
+<text x="364.4" y="132" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Garden planner    </text>
+<text x="532.4" y="132" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">working</text>
+<text x="364.4" y="151" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ~/projects/garden-planner</text>
+<text x="364.4" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="381.2" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Message]</text>
+<text x="456.8" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="465.2" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Open tab]</text>
+<text x="549.2" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="557.6" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Reload plugins]</text>
+<text x="364.4" y="208" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Plan ────────────────────────────────────────────────</text>
+<text x="364.4" y="227" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 3: Plant the beds </text>
+<text x="599.6" y="227" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 2/2) ↗</text>
+<text x="364.4" y="246" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 4: Water and weed </text>
+<text x="599.6" y="246" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 0/2) ↗</text>
+<text x="364.4" y="265" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">      Write the watering rota </text>
+<text x="616.4" y="265" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">#12 ↗</text>
+<text x="364.4" y="284" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="381.2" y="284" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Open in terminal]</text>
+<text x="364.4" y="322" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Next steps ──────────────────────────────────────────</text>
+<text x="364.4" y="341" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Run the validator on your mod</text>
+<text x="364.4" y="360" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="381.2" y="360" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Copy]</text>
+<text x="842" y="429" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" text-anchor="end">illustration, regenerated each release</text>
+</svg>
