@@ -1,0 +1,18 @@
+{
+  "domain": "build",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-BUILD-001",
+      "claim": "A mod ships no compiled twin of its TypeScript: no .js file sits beside the .ts or .tsx it was built from.",
+      "kill_condition": "A file hooks/a.js, tests/a.test.js or any other .js file of the mod (outside node_modules) has a .ts or .tsx of the same name in the same folder.",
+      "severity": "fail",
+      "check": "compiled_twins",
+      "sources": [
+        "gotchas.md: A `tsc` run without `noEmit` writes a `.js` twin beside every TypeScript file",
+        "public-ready final polish 2026-12-10 (F6): mod-kit tracked nine compiled hooks and their tests"
+      ],
+      "last_verified": "2026-12-10"
+    }
+  ]
+}

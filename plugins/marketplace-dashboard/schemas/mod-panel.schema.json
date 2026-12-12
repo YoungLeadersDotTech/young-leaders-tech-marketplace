@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/YoungLeadersDotTech/young-leaders-tech-marketplace/blob/master/plugins/marketplace-dashboard/schemas/mod-panel.schema.json",
+  "title": "Mod panel declaration (panel.json, and panels/<id>.json)",
+  "description": "A plugin's panel.json: the only source for a panel's id, title, contract version, the state it needs and the marketplace it comes from. The marketplace-dashboard host reads it from every installed plugin. A guest sends its content as plain data with $.modKit.setPanel({ id, view, plugin, root }) (see mod-view.schema.json), one object per call, or names paneId when it draws its own pane. From panel contract 4 a plugin may ship more panels: each is declared in panels/<id>.json at the plugin root, shaped exactly like this, with the file name equal to its id (see mod-panel-files.schema.json). A host older than contract 4 never opens panels/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "contractVersion", "requiredState", "sourceMarketplace"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+      "description": "Stable panel id. The same plugin registering the same id again replaces its earlier entry; a panel only matches the plugin that declared it."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "contractVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The mod-kit panel contract version this panel was written against. 1: setPanel and registerPane. 2: adds touch, the opt-in just-used signal. 3: adds planLoaded, the host's plan-is-read signal. 4: adds more than one panel per plugin, each extra one declared in panels/<id>.json (an extra panel names 4 or more). 5: adds tree in a view and suggestPinned here (suggestPinned names 5 or more). 6: adds settings here, which the Dashboard keeps and the plugin reads through $.modKit.settings (settings names 6 or more). A kit runs any panel whose version is at most its own."
+    },
+    "requiredState": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+\\.[A-Za-z0-9_.-]+$" },
+      "uniqueItems": true,
+      "description": "State the panel reads, as <plugin>.<key>. Declared for review and the full check (PNL-002 warns on another plugin's state); the host does not yet check that the state exists."
+    },
+    "sourceMarketplace": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Marketplace the plugin was installed from; display consent is stored per plugin and marketplace."
+    },
+    "paneId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+      "description": "Set only by a guest that draws its own pane with its own ui.render hook; the host lists it as drawing its own pane (it does not open it)."
+    },
+    "description": { "type": "string", "maxLength": 200 },
+    "suggestPinned": { "type": "boolean", "description": "Panel contract 5: the plugin asks to have its panel pinned until the person sets their own pins. Needs contractVersion 5 or more." },
+    "settings": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Panel contract 6: the plugin's settings. The Dashboard keeps each value in its own settings file under <plugin>.<key>, shows them in its Config panel under the plugin and edits them there only; the plugin reads its own through $.modKit.settings({ plugin }) as plain data and lays them over these defaults. Needs contractVersion 6 or more, and belongs in panel.json, not in a panels/<id>.json.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "title", "type", "default"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$", "description": "The setting's name, letters and digits, unique in the list." },
+          "title": { "type": "string", "minLength": 1, "maxLength": 60, "description": "The label the Config panel shows." },
+          "type": { "enum": ["boolean", "choice", "multichoice"], "description": "No setting is free text: a tick (boolean), one pick from a list (choice) or several ticks from a list (multichoice). A number is a choice from a list of steps." },
+          "choices": { "type": "array", "minItems": 2, "maxItems": 12, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "The values a pick offers. For choice and multichoice, and not with choicesFrom." },
+          "choicesFrom": { "enum": ["installed-marketplaces", "panels"], "description": "A list the Dashboard fills instead of a fixed choices list. For choice and multichoice, and not with choices." },
+          "default": { "type": ["string", "boolean", "array"], "items": { "type": "string" }, "uniqueItems": true, "description": "What the plugin runs on when the Dashboard has no value. A boolean for a boolean, one of the choices (text) for a choice, a list of choices for a multichoice." },
+          "description": { "type": "string", "maxLength": 400, "description": "One line on what it is." },
+          "details": { "type": "string", "minLength": 1, "maxLength": 600, "description": "What it does in plain words, longer than the title. The Config panel's info mark shows it." },
+          "takesEffect": { "type": "string", "minLength": 1, "maxLength": 80, "description": "When a change counts: immediately, next session, after /reload-plugins, or a short phrase of your own." }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "boolean" } }, "required": ["type"] }, "then": { "properties": { "default": { "type": "boolean" }, "choices": false, "choicesFrom": false } } },
+          { "if": { "properties": { "type": { "const": "choice" } }, "required": ["type"] }, "then": { "properties": { "default": { "type": "string" } }, "oneOf": [{ "required": ["choices"] }, { "required": ["choicesFrom"] }] } },
+          { "if": { "properties": { "type": { "const": "multichoice" } }, "required": ["type"] }, "then": { "properties": { "default": { "type": "array" } }, "oneOf": [{ "required": ["choices"] }, { "required": ["choicesFrom"] }] } }
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "settings": { "properties": { "contractVersion": { "minimum": 6 } } }
+  }
+}

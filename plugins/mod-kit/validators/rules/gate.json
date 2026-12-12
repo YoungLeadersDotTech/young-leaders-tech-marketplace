@@ -1,0 +1,24 @@
+{
+  "domain": "gate",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-GATE-001",
+      "claim": "A mod's hooks and data name no other plugin, marketplace or host.",
+      "kill_condition": "A hook or data file of a mod the gate applies to holds the name of a sibling plugin, the marketplace, or a host program that data/gate.json lists, outside the allowlist.",
+      "severity": "fail",
+      "check": "gate_names",
+      "sources": ["plan T-12-26h (the gate test and its allowlist)"],
+      "last_verified": "2026-12-06"
+    },
+    {
+      "id": "MOD-GATE-002",
+      "claim": "A mod reads no path that belongs to another plugin's data.",
+      "kill_condition": "A hook or data file of a mod the gate applies to builds or holds a path under one of the coupling_paths of data/gate.json (the data folders of other plugins).",
+      "severity": "fail",
+      "check": "gate_coupling",
+      "sources": ["plan T-12-26h (hidden coupling)"],
+      "last_verified": "2026-12-06"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "hive-nest",
+  "title": "Hive Nest",
+  "contractVersion": 1,
+  "requiredState": [],
+  "sourceMarketplace": "acme-work",
+  "description": "The Hive Nest board: Now, Next and Later columns and the live board from the newest task-board.md, with the live sessions."
+}

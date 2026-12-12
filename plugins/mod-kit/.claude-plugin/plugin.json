@@ -1,0 +1,9 @@
+{
+  "name": "mod-kit",
+  "version": "1.19.1",
+  "description": "Shared kit for Claude Code mods: a Mod check pane that shows on screen whether this session can run mods, the panel registry ($.modKit) the marketplace dashboard reads, the building blocks every mod reuses, and eval-design, a designer evaluator for web pages, HTML tools, slides, mod panes and terminal layouts.",
+  "author": {
+    "name": "John Conneely"
+  },
+  "homepage": "https://github.com/YoungLeadersDotTech/young-leaders-tech-marketplace/tree/master/plugins/mod-kit"
+}

@@ -1,0 +1,18 @@
+{
+  "ships_together": [
+    [
+      "mod-kit",
+      "marketplace-dashboard"
+    ]
+  ],
+  "own_store": [
+    "mod-kit",
+    "marketplace-dashboard"
+  ],
+  "free_text_next_pass": [],
+  "pane_written": [
+    "view",
+    "feed",
+    "one"
+  ]
+}

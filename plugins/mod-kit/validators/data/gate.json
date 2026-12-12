@@ -1,0 +1,49 @@
+{
+  "applies_to": [
+    "marketplace-dashboard"
+  ],
+  "allow_names": [
+    "mod-kit"
+  ],
+  "allow_phrases": [
+    ".claude-plugin",
+    "marketplace.json",
+    "next-steps.json",
+    "~/.claude",
+    "$.ui",
+    "$.process",
+    "tmux",
+    "Claude Code",
+    "github.com/YoungLeadersDotTech/young-leaders-tech-marketplace"
+  ],
+  "host_names": [
+    "ghostty",
+    "iterm2",
+    "wezterm",
+    "alacritty"
+  ],
+  "host_files": {
+    "marketplace-dashboard": [
+      "hooks/terminals.ts"
+    ]
+  },
+  "extra_names": [],
+  "coupling_paths": [
+    [
+      "builder",
+      "plans"
+    ],
+    [
+      "task",
+      "board"
+    ],
+    [
+      "queen",
+      "bee"
+    ],
+    [
+      "plan",
+      "build"
+    ]
+  ]
+}

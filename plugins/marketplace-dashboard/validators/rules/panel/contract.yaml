@@ -1,0 +1,36 @@
+domain: panel
+version: "1.0"
+rules:
+  - id: PNL-001
+    claim: "A panel.json names the marketplace its plugin was installed from."
+    kill_condition: "sourceMarketplace differs from the marketplace in installed_plugins.json for that plugin."
+    field: source_marketplace_matches_install
+    operator: eq
+    value: true
+    severity: fail
+    region: both
+    sources: ["mod-panel.schema.json sourceMarketplace", "marketplace-dashboard plan D-08 (display consent is per plugin and marketplace)"]
+    last_verified: 2026-11-07
+    verified_by: agent-seeded, pending human review
+  - id: PNL-002
+    claim: "A panel reads only its own plugin's state."
+    kill_condition: "a requiredState key names another plugin."
+    field: state_keys_from_other_plugins
+    operator: eq
+    value: 0
+    severity: warn
+    region: both
+    sources: ["mod-panel.schema.json requiredState"]
+    last_verified: 2026-11-07
+    verified_by: agent-seeded, pending human review
+  - id: PNL-003
+    claim: "A panel from another marketplace reads the Dashboard's plan or pane state."
+    kill_condition: "requiredState names a Dashboard value any guest may read, and the panel's marketplace differs from the Dashboard's own."
+    field: host_state_keys_from_other_marketplace
+    operator: eq
+    value: 0
+    severity: info
+    region: both
+    sources: ["marketplace-dashboard README step 5", "KTLO B-154 SEC-010b"]
+    last_verified: 2026-11-19
+    verified_by: agent-seeded, pending human review

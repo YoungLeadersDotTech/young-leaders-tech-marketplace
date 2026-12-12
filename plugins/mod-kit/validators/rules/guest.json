@@ -1,0 +1,33 @@
+{
+  "domain": "guest",
+  "version": "1.0",
+  "rules": [
+    {
+      "id": "MOD-GUEST-001",
+      "claim": "A mod's hooks read no state atom or config row that belongs to another plugin.",
+      "kill_condition": "A hook in hooks/ holds a state reference { plugin: '<name>', key } or a literal /config row '<name>.<key>' whose plugin name is neither the mod's own nor one of shared_state_plugins in data/guest.json.",
+      "severity": "fail",
+      "check": "guest_state",
+      "sources": ["gotchas.md: A mod's hooks read only their own state atoms", "review 2026-12-07 (a guest read the Dashboard's plan and pane atoms)"],
+      "last_verified": "2026-12-09"
+    },
+    {
+      "id": "MOD-GUEST-002",
+      "claim": "A guest panel names the marketplace its plugin ships from and takes no built-in id the host never yields (the host yields the others whatever the guest's contract).",
+      "kill_condition": "A panel.json or panels/<id>.json has no sourceMarketplace or one that is not the marketplace.json name above the plugin, declares an id of a built-in the host never yields (other_builtin_ids). A host mod (host_mods) is skipped.",
+      "severity": "fail",
+      "check": "guest_panel",
+      "sources": ["gotchas.md: A guest `panel.json` must declare `sourceMarketplace`", "public-ready audit 2026-12-09 (PNL-001 and the built-in ids)"],
+      "last_verified": "2026-12-09"
+    },
+    {
+      "id": "MOD-SKILL-001",
+      "claim": "A skill does not open, read or run a panel or plugin that is not the mod's own or a declared dependency.",
+      "kill_condition": "A SKILL.md sentence holding an opening verb (open_verbs in data/guest.json) names a panel id that a sibling plugin declares in its panel files, or a sibling plugin, and neither that plugin nor the mod is the owner, and the mod's plugin.json does not list the plugin under dependencies.",
+      "severity": "warn",
+      "check": "skill_panels",
+      "sources": ["gotchas.md: A skill that opens, focuses or reads another plugin's panel", "public-ready audit 2026-12-09 (the plan-pane skill)"],
+      "last_verified": "2026-12-09"
+    }
+  ]
+}
