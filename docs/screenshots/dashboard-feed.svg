@@ -1,39 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="854" height="439" viewBox="0 0 854 439" role="img" aria-label="Dashboard: every panel in one list (illustration)">
-<rect width="854" height="439" rx="10" fill="#1e1f29"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1039" height="563" viewBox="0 0 1039 563" role="img" aria-label="Dashboard: one panel at a time (illustration)">
+<rect width="1039" height="563" rx="10" fill="#1e1f29"/>
 <circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
-<text x="427.0" y="23" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">Dashboard: every panel in one list</text>
-<line x1="347.6" y1="40" x2="347.6" y2="411" stroke="#8a8fa8" stroke-opacity="0.5"/>
-<text x="20.0" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
-<text x="36.8" y="56" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">where are we on the garden plan?</text>
-<text x="20.0" y="94" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Phase 3 is done.</text>
-<text x="20.0" y="113" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Two tasks in phase 4 are open.</text>
-<text x="20.0" y="132" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The Dashboard pane has the tree.</text>
-<text x="20.0" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
-<text x="364.4" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard</text>
-<text x="364.4" y="75" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Feed</text>
-<text x="398.0" y="75" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> shows every panel in one list.</text>
-<text x="364.4" y="113" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Session control (pinned) ────────────────────────────</text>
-<text x="364.4" y="132" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Garden planner    </text>
-<text x="532.4" y="132" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">working</text>
-<text x="364.4" y="151" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ~/projects/garden-planner</text>
-<text x="364.4" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
-<text x="381.2" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Message]</text>
-<text x="456.8" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
-<text x="465.2" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Open tab]</text>
-<text x="549.2" y="170" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
-<text x="557.6" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Reload plugins]</text>
-<text x="364.4" y="208" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Plan ────────────────────────────────────────────────</text>
-<text x="364.4" y="227" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 3: Plant the beds </text>
-<text x="599.6" y="227" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 2/2) ↗</text>
-<text x="364.4" y="246" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 4: Water and weed </text>
-<text x="599.6" y="246" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 0/2) ↗</text>
-<text x="364.4" y="265" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">      Write the watering rota </text>
-<text x="616.4" y="265" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">#12 ↗</text>
-<text x="364.4" y="284" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
-<text x="381.2" y="284" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Open in terminal]</text>
-<text x="364.4" y="322" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Next steps ──────────────────────────────────────────</text>
-<text x="364.4" y="341" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Run the validator on your mod</text>
-<text x="364.4" y="360" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
-<text x="381.2" y="360" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[Copy]</text>
-<text x="842" y="429" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" text-anchor="end">illustration, regenerated each release</text>
+<text x="519.5" y="23" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" xml:space="preserve" text-anchor="middle">Dashboard: one panel at a time</text>
+<text x="27.0" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> garden </text>
+<rect x="105.2" y="36" width="89.6" height="24" rx="12" fill="#3a3c52"/>
+<text x="112.2" y="53" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> recipes </text>
+<text x="205.8" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> rota </text>
+<text x="274.2" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> seeds </text>
+<text x="351.0" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> allotment </text>
+<line x1="448.4" y1="80" x2="448.4" y2="495" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">● </text>
+<text x="36.8" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The watering rota is merged.</text>
+<text x="20.0" y="115" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Phase 4 has two tasks left: sowing the</text>
+<text x="20.0" y="134" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  peas and labelling the beds.</text>
+<text x="20.0" y="172" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Want me to start on the peas?</text>
+<text x="20.0" y="210" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">✱ Worked for 4m 12s · done 21:49</text>
+<text x="20.0" y="248" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">12 tasks (9 done, 1 in progress, 2 open)</text>
+<text x="20.0" y="267" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
+<text x="36.8" y="267" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Phase 4: Water and weed</text>
+<text x="20.0" y="286" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="286" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Sow the peas  › blocked by #3</text>
+<text x="20.0" y="305" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="305" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Label the beds  › blocked by #4</text>
+<text x="20.0" y="324" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  … +9 completed</text>
+<text x="465.2" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard </text>
+<text x="650.0" y="96" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0.55.2</text>
+<text x="465.2" y="115" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Refresh (f) ]</text>
+<text x="591.2" y="115" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="599.6" y="115" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Reload plugins (u) ]</text>
+<text x="465.2" y="134" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  View: ( ) Feed (•) One at a time</text>
+<text x="465.2" y="153" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Feed shows every panel in one list. One at a time shows</text>
+<text x="465.2" y="172" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  one panel.</text>
+<text x="465.2" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="191" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■</text>
+<text x="490.4" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Session control  </text>
+<text x="641.6" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="650.0" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Next steps  </text>
+<text x="759.2" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="767.6" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Plan  </text>
+<text x="826.4" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="834.8" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Config</text>
+<text x="465.2" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="490.4" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Decision  </text>
+<text x="582.8" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="591.2" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Garden notes</text>
+<text x="465.2" y="229" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Turn all on ]</text>
+<text x="465.2" y="267" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Session control (6, pinned): 1 busy ─────────────────</text>
+<text x="935.6" y="267" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> [ Unpin ]</text>
+<text x="465.2" y="286" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Press a session to message it, open its tab or reload its</text>
+<text x="465.2" y="305" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  plugins. Id is the start of the session id.</text>
+<text x="465.2" y="324" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Session            Folder             Id       State   Where</text>
+<text x="465.2" y="343" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="343" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">garden-planner     </text>
+<text x="641.6" y="343" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/garden  </text>
+<text x="801.2" y="343" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">a41c09de </text>
+<text x="876.8" y="343" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle    </text>
+<text x="944.0" y="343" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">bg (you)</text>
+<text x="465.2" y="362" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="362" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">recipe-box         </text>
+<text x="641.6" y="362" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/recipes </text>
+<text x="801.2" y="362" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">7be2d315 </text>
+<text x="876.8" y="362" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">busy    </text>
+<text x="944.0" y="362" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="465.2" y="381" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="381" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">watering-rota      </text>
+<text x="641.6" y="381" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/rota    </text>
+<text x="801.2" y="381" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">c93f1a70 </text>
+<text x="876.8" y="381" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle    </text>
+<text x="944.0" y="381" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="465.2" y="400" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="400" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">seed-swap          </text>
+<text x="641.6" y="400" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/seeds   </text>
+<text x="801.2" y="400" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">1d58e6b4 </text>
+<text x="876.8" y="400" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle    </text>
+<text x="944.0" y="400" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="465.2" y="419" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="419" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">allotment-notes    </text>
+<text x="641.6" y="419" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/notes/allotment  </text>
+<text x="801.2" y="419" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">e0a7732c </text>
+<text x="876.8" y="419" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle    </text>
+<text x="944.0" y="419" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="465.2" y="438" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="482.0" y="438" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">scratch            </text>
+<text x="641.6" y="438" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">/tmp/scratch       </text>
+<text x="801.2" y="438" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">5f2c8b19 </text>
+<text x="876.8" y="438" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle    </text>
+<text x="944.0" y="438" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="465.2" y="457" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Message ]</text>
+<text x="557.6" y="457" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="566.0" y="457" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Go to tab ]</text>
+<text x="465.2" y="476" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Show fewer ]</text>
+<line x1="20" y1="501" x2="1019" y2="501" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="525" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">❯ </text><text x="36.8" y="525" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Which beds still need sowing?</text>
+<text x="1027.0" y="553" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" xml:space="preserve" text-anchor="end">illustration with made-up names, regenerated each release</text>
 </svg>

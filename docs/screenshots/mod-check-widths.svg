@@ -1,23 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="838" height="287" viewBox="0 0 838 287" role="img" aria-label="The same pane at 54 columns (illustration)">
-<rect width="838" height="287" rx="10" fill="#1e1f29"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="938" height="411" viewBox="0 0 938 411" role="img" aria-label="The same pane at 54 columns (illustration)">
+<rect width="938" height="411" rx="10" fill="#1e1f29"/>
 <circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
-<text x="419.0" y="23" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" text-anchor="middle">The same pane at 54 columns</text>
-<line x1="347.6" y1="40" x2="347.6" y2="259" stroke="#8a8fa8" stroke-opacity="0.5"/>
-<text x="20.0" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
-<text x="36.8" y="56" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">where are we on the garden plan?</text>
-<text x="20.0" y="94" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Phase 3 is done.</text>
-<text x="20.0" y="113" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Two tasks in phase 4 are open.</text>
-<text x="20.0" y="132" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The Dashboard pane has the tree.</text>
-<text x="20.0" y="170" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">&gt; </text>
-<text x="364.4" y="56" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard</text>
-<text x="364.4" y="75" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Panels: </text>
-<text x="431.6" y="75" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">4 of 5</text>
-<text x="364.4" y="113" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Plan ──────────────────────────────────────────────</text>
-<text x="364.4" y="132" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ beds-plan  </text>
-<text x="490.4" y="132" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(1/2) ↗</text>
-<text x="364.4" y="151" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">      Sow the peas </text>
-<text x="524.0" y="151" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">#9 ↗</text>
-<text x="364.4" y="189" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Not shown ─────────────────────────────────────────</text>
-<text x="364.4" y="208" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Seed-swap: needs a newer Dashboard</text>
-<text x="826" y="277" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" text-anchor="end">illustration, regenerated each release</text>
+<text x="469.0" y="23" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" xml:space="preserve" text-anchor="middle">The same pane at 54 columns</text>
+<text x="27.0" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> garden </text>
+<rect x="105.2" y="36" width="89.6" height="24" rx="12" fill="#3a3c52"/>
+<text x="112.2" y="53" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> recipes </text>
+<text x="205.8" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> rota </text>
+<text x="274.2" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> seeds </text>
+<text x="351.0" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> allotment </text>
+<line x1="448.4" y1="80" x2="448.4" y2="343" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">● </text>
+<text x="36.8" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The watering rota is merged.</text>
+<text x="20.0" y="115" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Phase 4 has two tasks left: sowing the</text>
+<text x="20.0" y="134" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  peas and labelling the beds.</text>
+<text x="20.0" y="172" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Want me to start on the peas?</text>
+<text x="20.0" y="210" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">✱ Worked for 4m 12s · done 21:49</text>
+<text x="20.0" y="248" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">12 tasks (9 done, 1 in progress, 2 open)</text>
+<text x="20.0" y="267" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
+<text x="36.8" y="267" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Phase 4: Water and weed</text>
+<text x="20.0" y="286" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="286" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Sow the peas  › blocked by #3</text>
+<text x="20.0" y="305" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="305" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Label the beds  › blocked by #4</text>
+<text x="20.0" y="324" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  … +9 completed</text>
+<text x="465.2" y="96" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard </text>
+<text x="650.0" y="96" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0.55.2</text>
+<text x="465.2" y="115" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Refresh (f) ]</text>
+<text x="591.2" y="115" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="599.6" y="115" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Reload plugins (u) ]</text>
+<text x="465.2" y="134" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  View: (•) Feed ( ) One at a time</text>
+<text x="465.2" y="172" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Plan ──────────────────────────────────────────────</text>
+<text x="465.2" y="191" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 3: Plant the beds </text>
+<text x="700.4" y="191" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 2/2) ↗</text>
+<text x="465.2" y="210" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ▸ Phase 4: Water and weed </text>
+<text x="700.4" y="210" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">(done 0/2) ↗</text>
+<text x="465.2" y="229" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">      Write the rota </text>
+<text x="641.6" y="229" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">#12 ↗</text>
+<text x="465.2" y="248" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Open in terminal ]</text>
+<text x="465.2" y="286" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Not shown ─────────────────────────────────────────</text>
+<text x="465.2" y="305" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Seed-swap: needs a newer Dashboard</text>
+<line x1="20" y1="349" x2="918" y2="349" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="373" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">❯ </text><text x="36.8" y="373" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Which beds still need sowing?</text>
+<text x="926.0" y="401" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" xml:space="preserve" text-anchor="end">illustration with made-up names, regenerated each release</text>
 </svg>
