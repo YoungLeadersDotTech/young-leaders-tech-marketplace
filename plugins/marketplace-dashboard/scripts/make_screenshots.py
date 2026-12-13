@@ -34,7 +34,7 @@ def header():
 CHAT = [
     L(("● ", FG), "The Dashboard update is installed. Run /reload-plugins and the pane picks it up."),
     L(),
-    L("  - ", ("Dashboard 0.55.6:", FG), " installed. Session control, Next steps and Config are built in."),
+    L("  - ", ("Dashboard 0.55.8:", FG), " installed. Session control, Next steps and Config are built in."),
     L("  - ", ("mod-kit 1.19.1:", FG), " installed with it. It carries the mod-builder skill and the validator."),
     L("  - ", ("Weekly planner panel:", FG), " listed under Not shown until you tick its marketplace in"),
     L("    Config."),
@@ -80,7 +80,7 @@ SESSIONS = [
 
 def feed_pane():
     p = [
-        L(("Marketplace Dashboard ", FG), ("0.55.6", DIM)),
+        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
         L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
         L(("  View: ( ) Feed (•) One at a time", FG)),
         L(("  Feed shows every panel in one list. One at a time shows one panel.", DIM)),
@@ -103,7 +103,7 @@ def feed_pane():
 SCREENS = {
     "dashboard-feed": ("Dashboard: one panel at a time", FEED_W, ACTIVE, feed_pane()),
     "config": ("Config: ticks and picks, never free text", FEED_W, ACTIVE, [
-        L(("Marketplace Dashboard ", FG), ("0.55.6", DIM)),
+        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
         L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
         L(),
         rule("Config", FEED_W, "[ Pin ]"),
@@ -127,7 +127,7 @@ SCREENS = {
         L(("[ Show ]", ACC)),
     ]),
     "dashboard-narrow": ("The same pane at 54 columns", 54, ACTIVE, [
-        L(("Marketplace Dashboard ", FG), ("0.55.6", DIM)),
+        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
         L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
         L(("  View: (•) Feed ( ) One at a time", FG)),
         L(),
