@@ -4,19 +4,19 @@ A small, opinionated Claude Code plugin marketplace. Works with both Claude Code
 
 ## What this is
 
-Most of what a Claude Code plugin does happens out of sight. A skill runs, a hook fires, a file changes, and the only trace is a line in the chat that scrolls away. This marketplace is a set of plugins that try to make that work easier to live with, and one of them, the Dashboard, gives it somewhere to be seen.
+Most of what a Claude Code plugin does happens out of sight. A skill runs, a hook fires, a file changes. This marketplace is a set of plugins that try to make that work easier to live with, and one of them, the Dashboard, gives it somewhere to be seen.
 
-You install them one at a time, and each is self-contained, with its own version, manifest and README. They fall into three groups:
+You install them one at a time, and each has its own version, manifest and README. They fall into three groups:
 
-- **Everyday tools** - a kitted macOS terminal in one shot, README refreshes, enablement material packed into one self-contained HTML file, a DIY build companion (with an opt-in SketchUp connector), a no-notes talk coach, and a prompt auditor.
-- **Authoring tools** - writing and validating Claude Code skills and agents, and syncing Claude Code assets into OpenCode.
+- **Everyday tools** - a kitted macOS terminal in one shot, README refreshes, enablement material packed into one self-contained HTML file, a DIY build companion (with an opt-in SketchUp connector), and a no-notes talk coach.
+- **Authoring tools** - writing and validating Claude Code skills and agents, auditing prompts, and syncing Claude Code assets into OpenCode.
 - **Mods** - the **Dashboard**, one pane beside the chat where any installed plugin can show its own panel, and **mod-kit**, the kit and the `mod-builder` skill for making your own mod, with a validator that checks it before you share it.
 
-The mods are the newest part, so the story below follows them from the problem they solve to the way you build one of your own. Add the marketplace once and Claude Code picks up everything in `plugins/`.
+The story below follows the mods from the problem they solve to the way you build one of your own. If you only want to install, jump to [Quick install](#quick-install). Add the marketplace once, then install the plugins you want.
 
 ## The story of the mods
 
-**It starts with a crowded screen.** A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a line in the status bar, a pop-up message. One mod is a pleasure. The trouble comes with the second and the third. Each one wants its own pane, each pane wants the same strip of terminal, and you end up choosing which of your plugins gets to be seen.
+**It starts with a crowded screen.** A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a line in the status bar, a pop-up message. One mod fits. The trouble comes with the second and the third. Each one wants its own pane, each pane wants the same strip of terminal, and you end up choosing which of your plugins gets to be seen.
 
 **So there is one pane, and plugins take turns in it.** That is the Dashboard. Install it and a single pane opens beside the chat. Any plugin that has something to show hands it a small file called `panel.json` and some plain data, and its panel appears in the Dashboard next to the others. The Dashboard also carries four panels of its own, so even on its first day it has something to say: which sessions are running, what you are being asked to decide, what to do next, and how every mod is set up.
 
@@ -29,9 +29,9 @@ flowchart LR
     F[Built-in panels: Session control, Decision, Next steps, Config] --> D
 ```
 
-**Then comes the question of trust.** A pane that anyone's plugin can draw into has to be careful about what it lets through. Plain data crosses over and functions do not. A panel that breaks the contract is greyed out with the reason written next to it, so a broken panel explains itself and never leaves a blank hole. Links and buttons that open things go through an allowlist, and every setting is a tick or a pick, never free text.
+**Then comes the question of trust.** A pane that anyone's plugin can draw into has to be careful about what it lets through. Plain data crosses over and functions do not. A panel that breaks the contract is greyed out with the reason written next to it, so a broken panel explains itself. Links and buttons that open things go through an allowlist, and every setting is a tick or a pick, never free text.
 
-**And then you want to build your own.** That is what `mod-kit` is for, and it is where the second half of this README picks up. It starts with `mod-builder`, which walks you through a mod one step at a time. It ends with the validator, which checks the finished mod against the mistakes other mods have already made, so you find them before anyone else does.
+**And then you want to build your own.** That is what `mod-kit` is for, and the section on building a mod picks up here. It comes with `mod-builder`, which walks you through a mod one step at a time, and with a validator that checks the finished mod against the mistakes other mods have already made, so you find them before anyone else does.
 
 ## Quick install
 
@@ -112,27 +112,27 @@ Here is who you meet when you walk in:
 - **Guest panels** - any plugin can add its own panel (see below). A panel that fails its checks is greyed out under **Not shown** with the reason, and a panel you chose to hide has a **Show** button.
 - **Pins and order** - pin the panels you want first; the rest follow the plugins you used most recently.
 
-![The Dashboard beside a chat: session control, a plan with count links and a PR link, and next steps](./docs/screenshots/dashboard-feed.svg)
+![The Dashboard beside a chat, one panel at a time: Session control with its sessions](./docs/screenshots/dashboard-feed.svg)
 
-*An illustration with made-up project names, redrawn for each release. The wording in the pane is the real wording.*
+*An illustration with made-up project names, redrawn for each release. The layout and wording follow the real pane.*
 
 Config is where every mod's settings live, and every one is a tick or a pick:
 
 ![The Config panel with a tick per marketplace and a Not shown list](./docs/screenshots/config.svg)
 
-Panes have to survive a narrow terminal, so the narrowest one is drawn too:
-
-![The same pane at 54 columns](./docs/screenshots/mod-check-widths.svg)
-
-The Dashboard says plainly what it writes or sends: the README lists every file, command and setting, and how to turn each off. Redact mode replaces session names with `Session 2`, `Session 3` and so on if you are sharing your screen.
+The Dashboard says plainly what it writes or sends: the Dashboard README lists every file, command and setting, and how to turn each off. Redact mode replaces session names with `Session 2`, `Session 3` and so on if you are sharing your screen.
 
 ### Add a panel from your own plugin
 
 A plugin ships a `panel.json` at its root and sends the Dashboard plain data (a title, rows, buttons, an optional tree) through mod-kit's `$.modKit.setPanel`. A plugin can also declare its own settings in `panel.json`; they appear in the Config panel under its name. The panel contract is versioned, and the Dashboard tells you when a panel needs a newer Dashboard. The step-by-step is in the [Dashboard README](./plugins/marketplace-dashboard/README.md), under "Add a panel from your plugin".
 
-A guest panel can also draw a tree, which suits anything that has a shape, like a plan with phases and tasks. A row in that tree can carry a small `#71 ↗` link to the pull request behind it. A count such as `(done 2/2) ↗` opens that row's children right under the tree, so you read a phase without leaving the pane. An Open in terminal button takes you from a row to the folder it belongs to.
+A guest panel can also draw a tree, which suits anything that has a shape, like a plan with phases and tasks. A row in that tree can carry a small `#12 ↗` link to the pull request behind it (links open only for pull requests on allowed hosts). A count such as `(done 2/2) ↗` opens that row's children right under the tree, so you read a phase without leaving the pane. An Open in terminal button takes you from a row to the folder it belongs to.
 
-That last button is nicer in a terminal set up for it. If you are on a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill). It sets up Ghostty, Oh My Zsh, Powerlevel10k, Glow and a Nerd Font, with optional markdown-preview and clickable-path extras, so the paths and files the Dashboard hands you open the way you would hope.
+![The Dashboard in Feed view at 54 columns: a plan with count links, a PR link and an Open in terminal button](./docs/screenshots/dashboard-narrow.svg)
+
+*The same layout at 54 columns, the narrowest pane the Dashboard is checked at.*
+
+That last button is nicer in a terminal set up for it. If you are on a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill). It sets up Ghostty, Oh My Zsh, Powerlevel10k, Glow and a Nerd Font, with optional markdown-preview and clickable-path extras.
 
 When you have more panels than you want, the choice is yours. In Config, **Show panels from these marketplaces** has a tick per marketplace. Every marketplace is shown by default, and an unticked one is listed under **Not shown** with how to bring it back.
 
@@ -140,21 +140,25 @@ When you have more panels than you want, the choice is yours. In Config, **Show 
 
 Building a mod by hand goes wrong in quiet ways. You change a pane and it looks fine in your terminal, then it spills over the edge in a narrower one. You fix one thing and an earlier feature disappears with it. A mod that counts something shows a number that looks wrong, because it could not see what happened before it loaded, and nothing on screen says where it started counting. `mod-builder` exists so each of those is met on purpose, at the step where it can be caught.
 
-Install `mod-kit`, then say "build a mod" or run `/mod-kit:mod-builder`. It asks once whether this is a **new mod** or a **change to an existing one**, then walks you through eleven steps and keeps a task list, so a build that pauses shows exactly where it stopped. Here is the walk, in the order you take it.
+Install `mod-kit`, then say "build a mod" or run `/mod-kit:mod-builder`. It asks once whether this is a **new mod** or a **change to an existing one**, then walks you through eleven steps and keeps a task list, so a build that pauses shows where it stopped. Here is the walk, in the order you take it.
 
 ```mermaid
 flowchart TD
-    S[Say: build a mod] --> M{New mod or change?}
-    M -->|new| N[Draw one line first]
-    M -->|change| T[Write a failing test first]
-    N --> L[Write the logic]
+    S[Say: build a mod] --> TR[0 Triage: write down what you asked for]
+    TR --> LR[1 Load the authoring reference]
+    LR --> MC[2 Mod check pane green]
+    MC --> M{New mod or change?}
+    M -->|new| N[3 Draw one line first]
+    M -->|change| T[3 Write a failing test first]
+    N --> L[4 Write the logic]
     T --> L
-    L --> C[Test and check: tests, validate, tsc, mod validator]
-    C --> V[See it at 54, 67 and 90 columns]
-    V --> D[Docs and versions]
-    D --> P[Pull request, merged only when you say so]
-    P --> R[Roll out, then record what you learned]
-    R -.->|new rule| C
+    L --> C[5 Test and check]
+    C --> V[6 See it at 54, 67 and 90 columns]
+    V --> D[7 Docs and versions]
+    D --> P[8 Pull request, merged only when you say so]
+    P --> R[9 Roll out]
+    R --> LN[10 Record what was learned]
+    LN -.->|the next build gets the rule| TR
 ```
 
 **First, get your bearings (steps 0 to 2).**
@@ -166,12 +170,12 @@ flowchart TD
 **Then, make something small and real (steps 3 and 4).**
 
 3. **Draw first, or test first** - a new mod starts as the smallest version that draws one line, and you confirm you can see it before any logic exists. A change starts with a test that fails for the right reason, so you know the test can fail.
-4. **Write the logic** - following the list of what real sessions have taught about mods: a skill arrives by two different hooks, state is empty after a resume, a hot reload restarts the module's own variables. Each entry in that list cost somebody an afternoon.
+4. **Write the logic** - following the list of what real sessions have taught about mods: a skill arrives by two different hooks, state is empty after a resume, a hot reload restarts the module's own variables. Each entry is a mistake a real session has already hit.
 
 **Then, prove it (steps 5 and 6).**
 
 5. **Test and check** - `claude plugin test`, `claude plugin validate`, `tsc`, and the mod validator (below).
-6. **See it on screen** - the pane is rendered at 54, 67 and 90 columns, every sentence going into the README or changelog is checked against that render, and you load it and look. Tests cannot tell you a pane looks right. You can.
+6. **See it on screen** - the pane is rendered at 54, 67 and 90 columns, every sentence going into the README or changelog is checked against that render, and you load it and look.
 
 **Finally, let it go and remember what you learned (steps 7 to 10).**
 
@@ -182,11 +186,11 @@ flowchart TD
 
 If nobody is at the screen (a headless run or another agent started it), `mod-builder` still builds and tests, opens the pull request, then stops and lists the checks that are waiting for a person. It never merges on its own.
 
-**Making it look like it belongs.** Mods follow one pane design pattern so they all read the same way: headings at the left edge, content two columns in, no line wider than the pane, colour by role, and every empty or failed state says what to do next. A pane that is empty and says nothing is the one thing that pattern rules out. Reusable pieces (colours, pane opening with a fallback, layout and width helpers, a tree list) are in the mod-kit README to copy into your mod.
+**Making it look like it belongs.** Mods follow one pane design pattern so they all read the same way: headings at the left edge, content two columns in, no line wider than the pane, colour by role, and every empty or failed state says what to do next. An empty pane that says nothing is ruled out. Reusable pieces (colours, pane opening with a fallback, layout and width helpers, a tree list) are in the mod-kit README to copy into your mod.
 
 ## Validations
 
-There is a moment in every mod's life where it works on your machine and you are about to hand it to someone else. These checks are for that moment. Some catch a mistake in the mod itself. Some catch something that would only show once the mod is public, such as a stray private name in a copy meant for everyone. All of them are standard command-line tools or standard-library Python 3, and none needs another plugin, so you can run them anywhere.
+It works on your machine and you are about to hand it to someone else. These checks are for that moment. Some catch a mistake in the mod itself. Some catch something that would only show once the mod is public, such as a stray private name in a copy meant for everyone. The scripts are standard-library Python 3 and ship in mod-kit's `validators` and `scripts` folders, the Claude Code checks need only Claude Code, and `tsc` needs TypeScript. Paths below are relative to a clone of this repo; in an installed copy the same folders sit inside mod-kit's plugin folder.
 
 ```mermaid
 flowchart LR
@@ -194,22 +198,22 @@ flowchart LR
     F --> V2[claude plugin validate: manifest and hooks]
     F --> V3[tsc: types]
     F --> V4[claude plugin test: terminal and desktop]
-    V1 & V2 & V3 & V4 --> S[Ship check: all of it, one command]
+    V1 & V2 & V3 & V4 --> S[Ship check: the four checks, one command]
     CL[Changelog] --> CC[Claim check]
     PR[Drawn pane] --> CC
     S --> OK[Ready to share]
     CC --> OK
 ```
 
-Run them in this order and each one narrows what the next has to find: the validator reads the files, the Claude Code checks run the manifest and the tests, `tsc` reads the types, and the claim check compares what the changelog promises with what the pane draws.
+The ship check runs the first four together. The claim check stands apart: it compares what the changelog promises with what the pane draws.
 
 | Check | What it does | How to run it |
 |---|---|---|
 | Mod validator | Reads a mod's files and checks them against the rules mod-kit has learned from real sessions: calls spelled the way the engine needs, no fixed widths over the pane, one `tool.call` hook, a state contract that is shaped correctly, guest panels that name their own marketplace, settings that are declared and read, no private names in a public copy. | `python3 plugins/mod-kit/validators/mod_validator.py plugins/<mod>`, or `/mod-kit:run-mod-validator` |
 | `claude plugin validate` | Claude Code's own check of a plugin's manifest, hooks and state types. | `claude plugin validate plugins/<mod>` |
 | `claude plugin test` | Runs the mod's tests with the engine stubbed, each over the `terminal` and `desktop` surfaces. | `claude plugin test plugins/<mod>` |
-| `tsc` | Type-checks the mod's TypeScript. Compare the count with `origin/main`, so only errors your change added are yours. | `tsc -p plugins/<mod>/tsconfig.check.json` |
-| Ship check | Runs the whole list above for one plugin in one command and prints each count against a checkout of `origin/main`. | `python3 plugins/mod-kit/scripts/mod_ship_check.py plugins/<mod> --base-dir <checkout of origin/main>` |
+| `tsc` | Type-checks the mod's TypeScript. Compare the count with your repo's main branch, so only errors your change added are yours. | `tsc -p plugins/<mod>/tsconfig.check.json` |
+| Ship check | Runs the whole list above for one plugin in one command and prints each count against a checkout of your repo's main branch. | `python3 plugins/mod-kit/scripts/mod_ship_check.py plugins/<mod> --base-dir <checkout of main>` |
 | Claim check | Reads the newest changelog entry and a text copy of the drawn pane, and fails when a label the changelog says was removed is still drawn, or one it says is now shown is not. | `python3 plugins/mod-kit/validators/claim_render.py plugins/<mod>/CHANGELOG.md <render.txt>` |
 
 **Reading the validator's output.** Each line is `FAIL` or `WARN` with the rule, the file and the line. A `FAIL` must be fixed before the mod is shared; a `WARN` is fixed too, or the pull request says why it stays. A rule that did not apply to your mod is listed as **skipped**, and a skipped rule is not a pass. Exit code 0 means no `FAIL`, 1 means at least one, 2 means the folder is not a mod, and 3 means a check crashed so the run is incomplete.
