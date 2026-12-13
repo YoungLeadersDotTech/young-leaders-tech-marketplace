@@ -12,32 +12,16 @@ You install them one at a time, and each has its own version, manifest and READM
 - **Authoring tools** - writing and validating Claude Code skills and agents, auditing prompts, and syncing Claude Code assets into OpenCode.
 - **Mods** - the **Dashboard**, one pane beside the chat where any installed plugin can show its own panel, and **mod-kit**, the kit and the `mod-builder` skill for making your own mod, with a validator that checks it before you share it.
 
-The mods are explained below, from the problem they solve to the way you build one of your own. If you only want to install, jump to [Quick install](#quick-install). Add the marketplace once, then install the plugins you want.
+If you only want to install, jump to [Quick install](#quick-install). Add the marketplace once, then install the plugins you want. The mods have their own guide in the [Dashboard README](./plugins/marketplace-dashboard/README.md).
 
-## How the mods fit together
+## Mods
 
-A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a status line entry or a pop-up message. One mod fits. The trouble comes with the second and the third: each wants its own strip of terminal, and you end up choosing which plugin gets to be seen. Two plugins here sort that out.
+A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a status line entry or a pop-up message. Two plugins here make mods work together:
 
-- **[marketplace-dashboard](./plugins/marketplace-dashboard/README.md)** is the host. It opens one pane beside the chat, and any installed plugin's panel appears in it. A plugin ships a small `panel.json` and sends plain data; the Dashboard draws it and checks it against the panel contract. It also carries four panels of its own: which sessions are running, what you are being asked to decide, what to do next, and how every mod is set up.
-- **[mod-kit](./plugins/mod-kit/README.md)** is the toolchain for building one. It has the `mod-builder` skill, the mod validator, the panel registry the Dashboard reads, and copyable pane components.
+- **[marketplace-dashboard](./plugins/marketplace-dashboard/README.md)** is one pane where every installed plugin's panel appears.
+- **[mod-kit](./plugins/mod-kit/README.md)** is the toolchain for building your own mod: the `mod-builder` skill, the mod validator and the panel registry the Dashboard reads.
 
-```mermaid
-flowchart LR
-    A[Your plugin ships panel.json] --> B[mod-kit panel registry]
-    B --> C{Dashboard checks the contract}
-    C -->|passes| D[Panel shown beside the chat]
-    C -->|fails| E[Greyed out under Not shown, with the reason]
-    F[Built-in panels: Session control, Decision, Next steps, Config] --> D
-```
-
-What the design commits to:
-
-- **One pane, plugins take turns.** No plugin needs its own strip of terminal.
-- **Plain data only.** Data crosses between plugins and functions do not.
-- **A failing panel explains itself.** A panel that breaks the contract is greyed out under **Not shown** with the reason next to it.
-- **Checked, not trusted.** Links and buttons that open things go through an allowlist, and every setting is a tick or a pick, never free text.
-
-Read on for [the Dashboard](#the-dashboard), then [building a mod](#building-a-mod-with-mod-kitmod-builder) and [the validations](#validations).
+The full guide is the [Dashboard README](./plugins/marketplace-dashboard/README.md): how the mods fit together, the install order, building a mod and the validations.
 
 ## Quick install
 
@@ -107,135 +91,21 @@ Verify with `/plugin marketplace list`.
 
 ## The Dashboard
 
-Think of the Dashboard as the front desk of your Claude Code session. Install `marketplace-dashboard` with `/plugin install marketplace-dashboard@young-leaders-tech-marketplace`. It needs `mod-kit`, which installs with it. When the session asks whether to turn mods on, answer "Turn them on". The **Dashboard** pane then opens beside the chat when a session starts in a wide enough terminal; otherwise run `/marketplace-dashboard:show-dashboard`. If the pane cannot be placed, the status line shows a `Dashboard: ...` summary and a pop-up message says why.
+Think of the Dashboard as the front desk of your Claude Code session. One pane opens beside the chat, and any installed plugin can show a panel in it. Install it with `/plugin install marketplace-dashboard@young-leaders-tech-marketplace`; it needs `mod-kit`, which installs with it. Here is who you meet when you walk in:
 
-Here is who you meet when you walk in:
-
-- **Session control** - every live Claude Code session on your machine, with its state, folder and where it runs. Press a session to send it a message, open its tab, or reload its plugins. Typing into another session is off until you turn it on.
+- **Session control** - every live Claude Code session on your machine, with its state, folder and where it runs.
 - **Decision** - what you are being asked to judge, drawn while a question box is open.
-- **Next steps** - the steps a marketplace lists in its own `.claude-plugin/next-steps.json`, each with a **Copy** button for the command.
-- **Config** - the settings of every installed mod, grouped by plugin. A toggle or choice steps when pressed, a several-of-a-list setting is a column of ticks, and every row has an `i` that says what it does and when it takes effect. No setting is free text.
-- **Guest panels** - any plugin can add its own panel (see below). A panel that fails its checks is greyed out under **Not shown** with the reason, and a panel you chose to hide has a **Show** button.
-- **Pins and order** - pin the panels you want first; the rest follow the plugins you used most recently.
+- **Next steps** - the steps a marketplace lists in its own `.claude-plugin/next-steps.json`, each with a **Copy** button.
+- **Config** - the settings of every installed mod. Every setting is a tick or a pick, never free text.
+- **Guest panels** - any plugin can add its own. One that fails its checks is greyed out with the reason.
 
-![The Dashboard beside a chat, one panel at a time: Session control with its sessions](./docs/screenshots/dashboard-feed.svg)
+![The Dashboard beside a chat, one panel at a time: Session control with its sessions](./plugins/marketplace-dashboard/docs/screenshots/dashboard-feed.svg)
 
-*An illustration with made-up project names, redrawn for each release. The layout and wording follow the real pane.*
+*An illustration with made-up project names. The layout and wording follow the real pane.*
 
-Config is where every mod's settings live, and every one is a tick or a pick:
+On a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill) for a terminal set up for the Dashboard.
 
-![The Config panel with a tick per marketplace and a Not shown list](./docs/screenshots/config.svg)
-
-The Dashboard says plainly what it writes or sends: the Dashboard README lists every file, command and setting, and how to turn each off. Redact mode replaces session names with `Session 2`, `Session 3` and so on if you are sharing your screen.
-
-### Add a panel from your own plugin
-
-A plugin ships a `panel.json` at its root and sends the Dashboard plain data (a title, rows, buttons, an optional tree) through mod-kit's `$.modKit.setPanel`. A plugin can also declare its own settings in `panel.json`; they appear in the Config panel under its name. The panel contract is versioned, and the Dashboard tells you when a panel needs a newer Dashboard. The step-by-step is in the [Dashboard README](./plugins/marketplace-dashboard/README.md), under "Add a panel from your plugin".
-
-A guest panel can also draw a tree, which suits anything that has a shape, like a plan with phases and tasks. A row in that tree can carry a small `#12 ↗` link to the pull request behind it (links open only for pull requests on allowed hosts). A count such as `(done 2/2) ↗` opens that row's children right under the tree, so you read a phase without leaving the pane. An Open in terminal button takes you from a row to the folder it belongs to.
-
-![The Dashboard in Feed view at 54 columns: a plan with count links, a PR link and an Open in terminal button](./docs/screenshots/dashboard-narrow.svg)
-
-*The same layout at 54 columns, the narrowest pane the Dashboard is checked at.*
-
-That last button is nicer in a terminal set up for it. If you are on a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill). It sets up Ghostty, Oh My Zsh, Powerlevel10k, Glow and a Nerd Font, with optional markdown-preview and clickable-path extras.
-
-When you have more panels than you want, the choice is yours. In Config, **Show panels from these marketplaces** has a tick per marketplace. Every marketplace is shown by default, and an unticked one is listed under **Not shown** with how to bring it back.
-
-## Building a mod with `/mod-kit:mod-builder`
-
-Building a mod by hand goes wrong in quiet ways. You change a pane and it looks fine in your terminal, then it spills over the edge in a narrower one. You fix one thing and an earlier feature disappears with it. A mod that counts something shows a number that looks wrong, because it could not see what happened before it loaded, and nothing on screen says where it started counting. `mod-builder` exists so each of those is met on purpose, at the step where it can be caught.
-
-Install `mod-kit`, then say "build a mod" or run `/mod-kit:mod-builder`. It asks once whether this is a **new mod** or a **change to an existing one**, then walks you through eleven steps and keeps a task list, so a build that pauses shows where it stopped. Here is the toolchain at a glance, then the walk in the order you take it.
-
-| Stage | Tool | Where it comes from | What you get |
-|---|---|---|---|
-| Start | `/mod-kit:mod-builder` | mod-kit | An eleven-step walk with a task list |
-| Environment | Mod check pane | mod-kit, turned on in the Dashboard's Config | Green rows, or a named fix |
-| Authoring | `plugin-authoring` | Built into Claude Code | The mod API and hot reload |
-| Check | Mod validator | mod-kit | `FAIL` or `WARN` with rule, file and line |
-| Check | `claude plugin validate`, `claude plugin test`, `tsc` | Claude Code and TypeScript | Manifest, tests and type results |
-| Check | Ship check | mod-kit | The four checks above in one command |
-| Prove | Claim check | mod-kit | A failure when the changelog and the drawn pane disagree |
-| See | Render at 54, 67 and 90 columns | mod-builder step 6 | A look at the real pane before merge |
-
-```mermaid
-flowchart TD
-    S[Say: build a mod] --> TR[0 Triage: write down what you asked for]
-    TR --> LR[1 Load the authoring reference]
-    LR --> MC[2 Mod check pane green]
-    MC --> M{New mod or change?}
-    M -->|new| N[3 Draw one line first]
-    M -->|change| T[3 Write a failing test first]
-    N --> L[4 Write the logic]
-    T --> L
-    L --> C[5 Test and check]
-    C --> V[6 See it at 54, 67 and 90 columns]
-    V --> D[7 Docs and versions]
-    D --> P[8 Pull request, merged only when you say so]
-    P --> R[9 Roll out]
-    R --> LN[10 Record what was learned]
-    LN -.->|the next build gets the rule| TR
-```
-
-**First, get your bearings (steps 0 to 2).**
-
-0. **Triage** - it finds the mod, reads its README and recent changelog, and writes down what you asked for in your own words. It removes only what you named. A change that said "replace" has been mistaken for "delete the old feature" before, and this step is there so it is not mistaken again.
-1. **Load the authoring reference** - Claude Code's built-in `plugin-authoring` skill, which holds the mod API and how to turn on hot reload.
-2. **Check mods can run here** - the Mod check pane must be green before anything is built on it, because a broken environment makes every later result a guess.
-
-**Then, make something small and real (steps 3 and 4).**
-
-3. **Draw first, or test first** - a new mod starts as the smallest version that draws one line, and you confirm you can see it before any logic exists. A change starts with a test that fails for the right reason, so you know the test can fail.
-4. **Write the logic** - following the list of what real sessions have taught about mods: a skill arrives by two different hooks, state is empty after a resume, a hot reload restarts the module's own variables. Each entry is a mistake a real session has already hit.
-
-**Then, prove it (steps 5 and 6).**
-
-5. **Test and check** - `claude plugin test`, `claude plugin validate`, `tsc`, and the mod validator (below).
-6. **See it on screen** - the pane is rendered at 54, 67 and 90 columns, every sentence going into the README or changelog is checked against that render, and you load it and look.
-
-**Finally, let it go and remember what you learned (steps 7 to 10).**
-
-7. **Docs and versions** - a README that is a full, coherent update, a changelog that tells the truth, and the version files.
-8. **Ship** - the checks, a pull request, and a merge only after you say so in that session.
-9. **Roll out** - update the marketplace, update the plugin and reload.
-10. **Record what was learned** - added to the gotchas list and, where the mod's files can show it, as a new validator rule. This is how the next builder skips your mistake.
-
-If nobody is at the screen (a headless run or another agent started it), `mod-builder` still builds and tests, opens the pull request, then stops and lists the checks that are waiting for a person. It never merges on its own.
-
-**Making it look like it belongs.** Mods follow one pane design pattern so they all read the same way: headings at the left edge, content two columns in, no line wider than the pane, colour by role, and every empty or failed state says what to do next. An empty pane that says nothing is ruled out. Reusable pieces (colours, pane opening with a fallback, layout and width helpers, a tree list) are in the mod-kit README to copy into your mod.
-
-## Validations
-
-It works on your machine and you are about to hand it to someone else. These checks are for that moment. Some catch a mistake in the mod itself. Some catch something that would only show once the mod is public, such as a stray private name in a copy meant for everyone. The scripts are standard-library Python 3 and ship in mod-kit's `validators` and `scripts` folders, the Claude Code checks need only Claude Code, and `tsc` needs TypeScript. Paths below are relative to a clone of this repo; in an installed copy the same folders sit inside mod-kit's plugin folder.
-
-```mermaid
-flowchart LR
-    F[Mod files] --> V1[Mod validator: rules from real sessions]
-    F --> V2[claude plugin validate: manifest and hooks]
-    F --> V3[tsc: types]
-    F --> V4[claude plugin test: terminal and desktop]
-    V1 & V2 & V3 & V4 --> S[Ship check: the four checks, one command]
-    CL[Changelog] --> CC[Claim check]
-    PR[Drawn pane] --> CC
-    S --> OK[Ready to share]
-    CC --> OK
-```
-
-The ship check runs the first four together. The claim check stands apart: it compares what the changelog promises with what the pane draws.
-
-| Check | What it does | How to run it |
-|---|---|---|
-| Mod validator | Reads a mod's files and checks them against the rules mod-kit has learned from real sessions: calls spelled the way the engine needs, no fixed widths over the pane, one `tool.call` hook, a state contract that is shaped correctly, guest panels that name their own marketplace, settings that are declared and read, no private names in a public copy. | `python3 plugins/mod-kit/validators/mod_validator.py plugins/<mod>`, or `/mod-kit:run-mod-validator` |
-| `claude plugin validate` | Claude Code's own check of a plugin's manifest, hooks and state types. | `claude plugin validate plugins/<mod>` |
-| `claude plugin test` | Runs the mod's tests with the engine stubbed, each over the `terminal` and `desktop` surfaces. | `claude plugin test plugins/<mod>` |
-| `tsc` | Type-checks the mod's TypeScript. Compare the count with your repo's main branch, so only errors your change added are yours. | `tsc -p plugins/<mod>/tsconfig.check.json` |
-| Ship check | Runs the whole list above for one plugin in one command and prints each count against a checkout of your repo's main branch. | `python3 plugins/mod-kit/scripts/mod_ship_check.py plugins/<mod> --base-dir <checkout of main>` |
-| Claim check | Reads the newest changelog entry and a text copy of the drawn pane, and fails when a label the changelog says was removed is still drawn, or one it says is now shown is not. | `python3 plugins/mod-kit/validators/claim_render.py plugins/<mod>/CHANGELOG.md <render.txt>` |
-
-**Reading the validator's output.** Each line is `FAIL` or `WARN` with the rule, the file and the line. A `FAIL` must be fixed before the mod is shared; a `WARN` is fixed too, or the pull request says why it stays. A rule that did not apply to your mod is listed as **skipped**, and a skipped rule is not a pass. Exit code 0 means no `FAIL`, 1 means at least one, 2 means the folder is not a mod, and 3 means a check crashed so the run is incomplete.
-
-For skills and agents, install `skills-toolkit`: its validator checks a `SKILL.md` or agent file the same way, with a real script rather than a score a model gives itself.
+For full details about the Dashboard, go to the [Dashboard README](./plugins/marketplace-dashboard/README.md): the install order, how the mods fit together, what every panel does, adding a panel from your own plugin, [building a mod with `/mod-kit:mod-builder`](./plugins/marketplace-dashboard/README.md#building-a-mod-with-mod-kitmod-builder) and [the validations](./plugins/marketplace-dashboard/README.md#validations).
 
 ## Local development helper
 
