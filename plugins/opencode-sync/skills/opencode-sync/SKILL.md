@@ -1,7 +1,7 @@
 ---
 name: opencode-sync
 description: Generates OpenCode agents and MCP config from canonical Claude Code sources, validates both runtimes' rule sets, and detects drift. Use when adding OpenCode support or checking cross-runtime compliance.
-version: 1.8.0
+version: 1.8.1
 user-invocable: true
 category: Cross-Runtime Tooling
 tags:

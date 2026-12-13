@@ -2,6 +2,10 @@
 
 All notable changes to the opencode-sync skill.
 
+## [1.8.1] - 2026-12-13
+
+Wording only, no behaviour change. The one-line description (manifest, marketplace entry and README) said "agent ecosystem", a vague phrase; it now says "set of agents".
+
 ## [1.8.0] - 2026-12-04
 
 OpenCode 2 support, alongside v1. v1 stays the default and v2 is opt-in. v1 output is frozen by golden tests, with one deliberate addition: a generated compatibility note is now added to an agent or command whose body names a Claude tool (see below), and `--no-compat-note` turns it off.
