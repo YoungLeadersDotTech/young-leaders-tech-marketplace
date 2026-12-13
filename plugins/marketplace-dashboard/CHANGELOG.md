@@ -5,6 +5,18 @@ All notable changes to the marketplace-dashboard plugin will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.55.8] - 2026-12-13
+
+### Changed
+- Fixes from the code review of 0.55.7, all in the README. The Next steps paragraph is three sentences instead of one run-on. The Status line and the Config bullet are split so each setting's clause is clear. "Pressing another session shows its buttons:" keeps its colon, because a real list follows. Four table cells (the settings.json row, the terminal-setup install row, the mod validator row and the load-time check row) lose their drum-roll colon; the 0.55.7 pass skipped table rows. No behaviour changed. The screens carry 0.55.8.
+- Instruction file: no impact
+
+## [0.55.7] - 2026-12-13
+
+### Changed
+- The README no longer uses the drum-roll colon, the mid-sentence "claim: the payoff" and "does more than that: a, b, c" shapes. About 30 sentences are reworded (for example "The Dashboard is the answer: one pane" is now "The Dashboard answers that with one pane", and "The steps are not in the Dashboard: it reads" is now "...Dashboard, which reads"). Label colons ("**Copy buttons**: ..."), colons before code or a quotation, and colons before a real list stay. No behaviour changed. The screens carry 0.55.7.
+- Instruction file: no impact
+
 ## [0.55.6] - 2026-12-13
 
 ### Changed
