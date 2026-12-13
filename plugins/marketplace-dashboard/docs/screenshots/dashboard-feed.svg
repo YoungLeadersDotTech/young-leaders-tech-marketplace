@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1543" height="946" viewBox="0 0 1543 946" role="img" aria-label="Dashboard: one panel at a time (illustration)">
+<rect width="1543" height="946" rx="10" fill="#1e1f29"/>
+<rect width="1543" height="30" rx="10" fill="#2b2d3f"/><rect y="10" width="1543" height="20" fill="#2b2d3f"/>
+<text x="16.0" y="20" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve">Ghostty   File   Edit   View   Window   Help</text>
+<text x="1527.0" y="20" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve" text-anchor="end">Sat 12 Dec</text>
+<circle cx="20" cy="48" r="6" fill="#ff5f56"/><circle cx="40" cy="48" r="6" fill="#ffbd2e"/><circle cx="60" cy="48" r="6" fill="#27c93f"/>
+<text x="771.5" y="53" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="12" xml:space="preserve" text-anchor="middle">Dashboard: one panel at a time</text>
+<text x="27.0" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> home </text>
+<text x="95.4" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> diy-shed </text>
+<text x="197.4" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> garden </text>
+<text x="282.6" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> mod-builder </text>
+<rect x="402.8" y="66" width="106.4" height="24" rx="12" fill="#3a3c52"/>
+<text x="409.8" y="83" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> dashboard </text>
+<text x="520.2" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> inbox </text>
+<text x="597.0" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> planner </text>
+<text x="690.6" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> talk-coach </text>
+<text x="809.4" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> readme </text>
+<text x="894.6" y="83" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve"> terminal </text>
+<line x1="834.8" y1="110" x2="834.8" y2="848" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<text x="20.0" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">● </text>
+<text x="36.8" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The Dashboard update is installed. Run /reload-plugins and the pane picks it up.</text>
+<text x="20.0" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  - </text>
+<text x="53.6" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Dashboard 0.55.8:</text>
+<text x="196.4" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> installed. Session control, Next steps and Config are built in.</text>
+<text x="20.0" y="183" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  - </text>
+<text x="53.6" y="183" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">mod-kit 1.19.1:</text>
+<text x="179.6" y="183" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> installed with it. It carries the mod-builder skill and the validator.</text>
+<text x="20.0" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  - </text>
+<text x="53.6" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Weekly planner panel:</text>
+<text x="230.0" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> listed under Not shown until you tick its marketplace in</text>
+<text x="20.0" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">    Config.</text>
+<text x="20.0" y="259" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Two things are still open:</text>
+<text x="20.0" y="278" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">    - The inbox triage panel needs a newer Dashboard, so it is greyed out with the reason.</text>
+<text x="20.0" y="297" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">    - The DIY build panel has not been reloaded since you installed it.</text>
+<text x="20.0" y="335" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Want me to reload plugins now?</text>
+<text x="20.0" y="373" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">✱ Worked for 4m 12s · done 21:49</text>
+<text x="20.0" y="411" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">12 tasks (9 done, 1 in progress, 2 open)</text>
+<text x="20.0" y="430" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
+<text x="36.8" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Update the Dashboard</text>
+<text x="20.0" y="449" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
+<text x="36.8" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Reload plugins</text>
+<text x="20.0" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="468" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Tick the planner marketplace  › blocked by #3</text>
+<text x="20.0" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
+<text x="36.8" y="487" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Re-check the inbox panel  › blocked by #4</text>
+<text x="20.0" y="506" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  … +8 completed</text>
+<text x="851.6" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard </text>
+<text x="1036.4" y="126" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0.55.8</text>
+<text x="851.6" y="145" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Refresh (f) ]</text>
+<text x="977.6" y="145" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="986.0" y="145" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Reload plugins (u) ]</text>
+<text x="851.6" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  View: ( ) Feed (•) One at a time</text>
+<text x="851.6" y="183" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Feed shows every panel in one list. One at a time shows one panel.</text>
+<text x="851.6" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="202" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■</text>
+<text x="876.8" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Session control  </text>
+<text x="1028.0" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1036.4" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Next steps  </text>
+<text x="1145.6" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1154.0" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Decision  </text>
+<text x="1246.4" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1254.8" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Plan  </text>
+<text x="1313.6" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1322.0" y="202" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Config</text>
+<text x="851.6" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="876.8" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> DIY build  </text>
+<text x="977.6" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="986.0" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Garden notes  </text>
+<text x="1112.0" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1120.4" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Inbox triage  </text>
+<text x="1246.4" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□</text>
+<text x="1254.8" y="221" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> Weekly planner</text>
+<text x="851.6" y="240" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Turn all on ]</text>
+<text x="851.6" y="278" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">── Session control (16, pinned): 2 busy ──────────────────────────────</text>
+<text x="1439.6" y="278" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> [ Unpin ]</text>
+<text x="851.6" y="297" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Press a session to message it, open its tab or reload its plugins. Id is the</text>
+<text x="851.6" y="316" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  start of the session id. Where is the tab or tmux session it runs in.</text>
+<text x="851.6" y="335" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Session               Folder                  Id        State    Where</text>
+<text x="851.6" y="354" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="354" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">dashboard-update      </text>
+<text x="1053.2" y="354" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/dashboard    </text>
+<text x="1254.8" y="354" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">a41c09de  </text>
+<text x="1338.8" y="354" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="354" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">bg (you)</text>
+<text x="851.6" y="373" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="373" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">diy-shed-build        </text>
+<text x="1053.2" y="373" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/shed         </text>
+<text x="1254.8" y="373" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">7be2d315  </text>
+<text x="1338.8" y="373" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">busy     </text>
+<text x="1414.4" y="373" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="392" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="392" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">garden-beds           </text>
+<text x="1053.2" y="392" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/garden       </text>
+<text x="1254.8" y="392" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">c93f1a70  </text>
+<text x="1338.8" y="392" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="392" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="411" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="411" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">mod-builder-pane      </text>
+<text x="1053.2" y="411" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/mods         </text>
+<text x="1254.8" y="411" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">1d58e6b4  </text>
+<text x="1338.8" y="411" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">busy     </text>
+<text x="1414.4" y="411" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">inbox-triage          </text>
+<text x="1053.2" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/inbox        </text>
+<text x="1254.8" y="430" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">e0a7732c  </text>
+<text x="1338.8" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="851.6" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">weekly-planner        </text>
+<text x="1053.2" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/planner      </text>
+<text x="1254.8" y="449" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">5f2c8b19  </text>
+<text x="1338.8" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">talk-coach            </text>
+<text x="1053.2" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/talk         </text>
+<text x="1254.8" y="468" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">3a90d6e4  </text>
+<text x="1338.8" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">readme-refresh        </text>
+<text x="1053.2" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/readme       </text>
+<text x="1254.8" y="487" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">b7164c02  </text>
+<text x="1338.8" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="851.6" y="506" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="506" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">terminal-setup        </text>
+<text x="1053.2" y="506" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/terminal     </text>
+<text x="1254.8" y="506" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">f2e8109a  </text>
+<text x="1338.8" y="506" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="506" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="525" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Message ]</text>
+<text x="944.0" y="525" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
+<text x="952.4" y="525" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Go to tab ]</text>
+<text x="851.6" y="544" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="544" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">prompt-audit          </text>
+<text x="1053.2" y="544" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/audit        </text>
+<text x="1254.8" y="544" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">68c3a7d1  </text>
+<text x="1338.8" y="544" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="544" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="851.6" y="563" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="563" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">sketchup-bench        </text>
+<text x="1053.2" y="563" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/bench        </text>
+<text x="1254.8" y="563" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0d4b95fe  </text>
+<text x="1338.8" y="563" fill="#50fa7b" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">command  </text>
+<text x="1414.4" y="563" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="582" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="582" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">skills-authoring      </text>
+<text x="1053.2" y="582" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/skills       </text>
+<text x="1254.8" y="582" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">94a1e37b  </text>
+<text x="1338.8" y="582" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="582" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="851.6" y="601" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="601" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">opencode-sync         </text>
+<text x="1053.2" y="601" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/opencode     </text>
+<text x="1254.8" y="601" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">d8f50c63  </text>
+<text x="1338.8" y="601" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="601" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="620" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="620" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">html-handout          </text>
+<text x="1053.2" y="620" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/handout      </text>
+<text x="1254.8" y="620" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">2c76b8a5  </text>
+<text x="1338.8" y="620" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="620" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tmux</text>
+<text x="851.6" y="639" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="639" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">birthday-emails       </text>
+<text x="1053.2" y="639" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">~/projects/emails       </text>
+<text x="1254.8" y="639" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">e91d3f08  </text>
+<text x="1338.8" y="639" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="639" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="658" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  </text>
+<text x="868.4" y="658" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">scratch               </text>
+<text x="1053.2" y="658" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">/tmp/scratch            </text>
+<text x="1254.8" y="658" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">7a05c4b2  </text>
+<text x="1338.8" y="658" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">idle     </text>
+<text x="1414.4" y="658" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">tab</text>
+<text x="851.6" y="677" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Show fewer ]</text>
+<line x1="20" y1="854" x2="1523" y2="854" stroke="#8a8fa8" stroke-opacity="0.5"/>
+<rect x="1276.2" y="844" width="234.8" height="20" fill="#1e1f29"/>
+<text x="1507.0" y="859" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="13" xml:space="preserve" text-anchor="end"> dashboard-update-3c7a91e2 </text>
+<text x="20.0" y="880" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">❯ </text><text x="36.8" y="880" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Which of my panels are greyed out, and why?</text>
+<text x="20.0" y="902" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  ⏵⏵ accept edits on (shift+tab to cycle)</text>
+<text x="1531.0" y="936" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="10" xml:space="preserve" text-anchor="end">illustration with made-up names, regenerated each release</text>
+</svg>
