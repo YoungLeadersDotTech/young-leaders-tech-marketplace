@@ -24,7 +24,7 @@ import type { AgentTypes } from './snapshot'
 import { MARKS, palette } from './theme'
 import { INDENT, buttonWidth, cellWidth, clipCells, pad, wrapHang } from './layout'
 import { isStyled, labelRuns, splitRuns, type Run } from './runs'
-import { MARKETPLACE_OK, marketplaceChoices, type Step, PANEL_ID as NEXT_STEPS_ID, TITLE as NEXT_STEPS_TITLE, chooseMarketplaces, configDirOf, fetchDue, ghArgv, ghProblem, keepEnv, manifestPlugins, marketplaceFolder, marketplaceHosts, noStepsView, recordedRepo, type SeenEnv, repoParts, nextStepsBroken, nextStepsView, parseApprovalPrs, parseCopyPrefixes, parseStepsCounted, pendingPrs, stepNames } from './next-steps'
+import { MARKETPLACE_OK, marketplaceChoices, type Step, PANEL_ID as NEXT_STEPS_ID, TITLE as NEXT_STEPS_TITLE, chooseMarketplaces, configDirOf, fetchDue, ghArgv, ghProblem, keepEnv, manifestPlugins, marketplaceFolder, marketplaceHosts, noStepsView, recordedRepo, type SeenEnv, repoParts, nextStepsBroken, nextStepsView, parseApprovalPrs, parseCopyPrefixes, parseStepsCounted, pendingPrs, stepNames, withoutUnticked } from './next-steps'
 import type { Pr, PrCheck } from './next-steps'
 import { manifestVersion, updateNotice } from './versions'
 import { sessionsHeading } from './attention'
@@ -305,6 +305,9 @@ let knownMarketplaces: string[] = []
 const guestSources = (): Sources => ({ 'installed-marketplaces': knownMarketplaces, panels: chipsNow })
 // Whether the "Panel notes (N)" line shows its detail (T-12-16 c).
 const notesOpen = atom({ plugin: 'marketplace-dashboard', key: 'notesOpen' } as const, false as boolean, { shape: 'notes-open-1' })
+// Whether the Not shown list is folded to its heading and count (T-12-51). Kept in $.store, so it holds across a Refresh and a new session.
+const notShownOff = atom({ plugin: 'marketplace-dashboard', key: 'notShownMinimised' } as const, false as boolean, { shape: 'not-shown-minimised-1' })
+const NOT_SHOWN_KEY = 'not-shown-minimised'
 // Whether a pane narrower than PICKS_FOLD_BELOW shows its panel picks (the Choose button; T-12-32).
 const picksOpen = atom({ plugin: 'marketplace-dashboard', key: 'picksOpen' } as const, false as boolean, { shape: 'picks-open-1' })
 let installedRecords: { name: string; root?: string }[] = []
@@ -1130,8 +1133,13 @@ async function nextStepsRow($: EngineInterface, installed: { name: string; marke
   const raw = installed.find(p => p.name === $.plugin.name)?.marketplace
   const from = raw && MARKETPLACE_OK.test(raw) ? raw : undefined
   // The install marketplace first, then each one ticked in the Config panel: their files are read and drawn together.
-  const names = chooseMarketplaces(await tickedMarketplaces($), from)
-  if (!names[0]) return built(noStepsView('no-source'))
+  const wanted = chooseMarketplaces(await tickedMarketplaces($), from)
+  // A marketplace unticked in "Show panels from these marketplaces" is not read here either, the install one included (seen live, 0.55.10, when
+  // the steps of an unticked marketplace were still drawn). A hide list that cannot be read fails closed, as it does for the guest panels.
+  const hiddenRead = await readHiddenMarketplaces(settingsIO($)).then(list => ({ list, readable: true }), () => ({ list: [] as string[], readable: false }))
+  if (!hiddenRead.readable) return built(noStepsView('unreadable'))
+  const names = withoutUnticked(wanted, hiddenRead.list)
+  if (!names[0]) return built(noStepsView(wanted[0] ? 'all-unticked' : 'no-source'))
   const { known, cfg } = await readKnown($)
   const found: { name: string; text: string; folder: string | undefined }[] = []
   for (const name of names) {
@@ -2239,6 +2247,12 @@ async function loadNav($: EngineInterface) {
   await update($, nav, () => fromConfig ?? normaliseNav(saved))
 }
 
+// The Not shown fold, read back from $.store before the pane opens (T-12-51). Anything but a saved true leaves the list open.
+async function loadNotShown($: EngineInterface) {
+  const saved = await Promise.resolve($.store.get(NOT_SHOWN_KEY)).catch(() => undefined)
+  await update($, notShownOff, () => saved === true)
+}
+
 // Refresh: read every panel, version and session again, without new code.
 async function refreshAll($: EngineInterface) {
   // A press of Refresh checks the open PRs again too, even mid-fetch.
@@ -2303,6 +2317,7 @@ export const register: Register = on => {
     await loadOrderSettings($).catch(() => undefined)
     // The saved view (feed or one at a time, and which squares), before the pane opens: it decides whether the board is read.
     await loadNav($).catch(() => undefined)
+    await loadNotShown($).catch(() => undefined)
     await restoreSnapshot($).catch(() => undefined)
     void registerMessageCommand($).catch(() => undefined)
     void loadDecision($).catch(() => undefined)
@@ -2402,6 +2417,7 @@ export const register: Register = on => {
     await read($, decisionAtom).catch(() => undefined)
     const decisionNow = await readDecision($)
     const notesShown = await read($, notesOpen)
+    const notShownFolded = await read($, notShownOff)
     const picksShown = await read($, picksOpen)
     // Pane colours: the one stored value the Dashboard and the Mod check pane both read (claude-code when it cannot be read).
     const c = palette((await ownRows($).catch(() => []))?.find(r => r.key === 'marketplace-dashboard.theme')?.value)
@@ -3059,21 +3075,37 @@ export const register: Register = on => {
 
     if (problems.length > 0 || hidden.length > 0 || unticked.length > 0) {
       gap()
-      lines.push({ text: 'Not shown', color: c.muted, bold: true })
-      for (const row of problems) {
-        const name = safeText(`${row.title}${row.plugin && row.plugin !== row.title ? ` (${row.plugin})` : ''}`)
-        lines.push({ text: `  ${MARKS.fail} ${name}: ${row.reason ?? 'problem'}`, color: c.muted })
+      // The heading carries the count and a Minimise or Expand button, so a folded list still says how many panels are held back (T-12-51).
+      // Read the atom at press time, so two quick presses toggle twice (code review of PR 804).
+      const toggleNotShown = async () => {
+        let next = false
+        await update($, notShownOff, v => (next = !v))
+        await Promise.resolve($.store.set(NOT_SHOWN_KEY, next)).catch(() => undefined)
       }
-      // The line says what to do (eval of PR 800, MODS-2); when the list could not be read it says that instead, and the file to fix.
-      const whyOff = s.offUnreadable
-        ? "the file that holds Show panels from these marketplaces could not be read, so this panel is held back. Fix the Dashboard's settings.json and press Refresh"
-        : 'its marketplace is unticked. Tick it under Show panels from these marketplaces in the Config panel to show it'
-      for (const row of unticked) lines.push({ text: `  ${safeText(row.title)} (${safeText(row.plugin)}): ${whyOff}`, color: c.muted, hang: 2 })
-      for (const row of hidden) {
-        const { key } = consentOf(row)
-        lines.push({ text: `  ${safeText(row.title)} (${safeText(row.plugin)}): hidden, as you chose`, color: c.muted, buttons: [
-          { label: 'Show', press: () => answer($, key, 'show') },
-        ] })
+      // The line for an unreadable settings file is the only place that says every guest panel is held back, so it is never folded away
+      // and no button is offered while it shows (code review of PR 804).
+      const folded = notShownFolded && !s.offUnreadable
+      const heading = `Not shown (${problems.length + unticked.length + hidden.length})`
+      lines.push(s.offUnreadable
+        ? { text: heading, color: c.muted, bold: true }
+        : { text: heading, color: c.muted, bold: true, buttons: [{ key: 'notshown:toggle', label: folded ? 'Expand' : 'Minimise', dim: true, press: toggleNotShown }] })
+      // Folded, nothing below the heading is drawn; the reasons, their wording and their order are as they were.
+      if (!folded) {
+        for (const row of problems) {
+          const name = safeText(`${row.title}${row.plugin && row.plugin !== row.title ? ` (${row.plugin})` : ''}`)
+          lines.push({ text: `  ${MARKS.fail} ${name}: ${row.reason ?? 'problem'}`, color: c.muted })
+        }
+        // The line says what to do (eval of PR 800, MODS-2); when the list could not be read it says that instead, and the file to fix.
+        const whyOff = s.offUnreadable
+          ? "the file that holds Show panels from these marketplaces could not be read, so this panel is held back. Fix the Dashboard's settings.json and press Refresh"
+          : 'its marketplace is unticked. Tick it under Show panels from these marketplaces in the Config panel to show it'
+        for (const row of unticked) lines.push({ text: `  ${safeText(row.title)} (${safeText(row.plugin)}): ${whyOff}`, color: c.muted, hang: 2 })
+        for (const row of hidden) {
+          const { key } = consentOf(row)
+          lines.push({ text: `  ${safeText(row.title)} (${safeText(row.plugin)}): hidden, as you chose`, color: c.muted, buttons: [
+            { label: 'Show', press: () => answer($, key, 'show') },
+          ] })
+        }
       }
     }
     if (!s.checking && !s.kitMissing && list.length === 0) lines.push({ text: 'No panels yet.', color: c.muted })

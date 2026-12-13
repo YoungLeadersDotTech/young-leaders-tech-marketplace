@@ -5,6 +5,64 @@ All notable changes to the marketplace-dashboard plugin will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.55.16] - 2026-12-13
+
+### Fixed
+- Fixes from the code review of 0.55.15, all in the tests and the sync, none in the pane. The Next steps illustration test now chooses the step list by where it runs (the sync script is in the source repo only) and never by which file exists, so a renamed source file fails and does not read the wrong list. The sync checks the step list before it runs the copy's tests, so a bad step is reported as a bad step. The step list's name in the copy is one shared constant. New sync tests hold that a test in the copy finds the step list, that a bad step is not reported as a failing test, and that the laid-out copy holds that one file outside `plugins/`. The screens carry 0.55.16.
+- README: checked section by section against the pane, and nothing had drifted; only the version lines change.
+- Instruction file: AGENTS.md says how the test picks the step list.
+
+## [0.55.15] - 2026-12-13
+
+### Fixed
+- The test that holds the Next steps illustration to the public step list failed in the public copy, which keeps that list as `.claude-plugin/next-steps.json` and not `next-steps.public.json`. It now reads whichever of the two exists. Found by the public sync's check mode; nothing the pane does changes. The screens carry 0.55.15.
+- Instruction file: AGENTS.md says where that test reads the list from.
+
+## [0.55.14] - 2026-12-13
+
+### Fixed
+- Fixes from the code review of 0.55.13. The Next steps illustration now draws the steps the public marketplace's own file lists (eight of nine ready, one not installed, under Everyday tools and Authors), with their titles, commands and groups; it had drawn invented titles, a step the file does not hold and one under the wrong group. The Not shown heading is drawn in the muted colour, as the pane draws it, and a test holds that. The wording test is stronger: it now covers the skip reasons, the tally, the buttons and the Show all line, each against the pane's own source, and a second test holds the Next steps steps to the public file. A renamed `RELOAD_TEXT` now fails with a message that says what to update. The screens carry 0.55.14.
+- Instruction file: AGENTS.md says the Next steps steps come from the public file.
+
+## [0.55.13] - 2026-12-13
+
+### Added
+- Five new illustrations in the README, each under the section that describes it: messaging a session, Reload all asking before it types, Reload all finished, Next steps, and the Not shown list. They are drawn with made-up names by `scripts/make_screenshots.py`, from the wording the pane says. A new test holds each fixed sentence they draw against the pane's own text.
+
+### Fixed
+- The existing illustrations now match the pane. Not shown was drawn as a ruled panel heading and is a plain heading with its button beside it (the narrow illustration now shows it minimised, `Not shown (1) [ Expand ]`). The button that opens a session's tab reads **Go to its tab**, the session table has its mark column and starts at column 4, and the help line under the heading carries the `↻N` note.
+- Instruction file: AGENTS.md says the README now holds eight illustrations.
+
+## [0.55.12] - 2026-12-13
+
+### Fixed
+- Fixes from the code review of 0.55.11. The held-back line, shown when the settings file cannot be read, is now drawn as a warning and not as a plain note. The filter that leaves unticked marketplaces out of Next steps is its own function (`withoutUnticked`) with a unit test, so the older `nextSteps` name stays covered. The held-back test now also checks that no `gh` run starts. The screens carry 0.55.12.
+- Instruction file: AGENTS.md says where the filter lives and the level of each state.
+
+## [0.55.11] - 2026-12-13
+
+### Fixed
+- Next steps now respects **Show panels from these marketplaces**. A marketplace you unticked was still read for Next steps, the one this Dashboard was installed from included, so its steps and its open pull requests were still drawn. Next steps now reads only the marketplaces that are not unticked. With every one of them unticked it says "Every marketplace this Dashboard reads is unticked", and with a settings file that cannot be read it is held back and says so, as the guest panels are. Three tests cover the first two cases and the held-back one; the older `nextSteps` name is filtered the same way but cannot be arranged in the wiring tests.
+
+### Correction
+- The Config row for Show panels from these marketplaces said "Next steps is not affected", and the 0.55.0 notes treated the two settings as separate. That was wrong for what you see: unticking a marketplace now also stops Next steps reading it. The row now says so, and so does the README.
+- Instruction file: AGENTS.md has the 0.55.11 note and the corrected line about the two settings.
+
+## [0.55.10] - 2026-12-13
+
+### Fixed
+- Fixes from the code review of 0.55.9. A saved fold could hide the only line that says every guest panel is held back when the Dashboard's settings file cannot be read. While that is so, the line is now always drawn and no button is offered. The Minimise press now reads the current state when it runs, so two quick presses toggle twice instead of once. Two tests cover both. The screens carry 0.55.10.
+- Instruction file: AGENTS.md says where the fold does not apply.
+
+## [0.55.9] - 2026-12-13
+
+### Added
+- **A Minimise button on the Not shown heading** (T-12-51). The heading now carries the count of held-back panels (with one panel it reads `Not shown (1)`) and a **Minimise** button. Pressed, the whole list of greyed-out panels and their reasons folds away, and the heading stays with its count and an **Expand** button, so the panels held back are still counted. The choice is kept, so it holds after a Refresh and in the next session. The reasons, their wording and their order are as they were, and a panel you chose to hide keeps its own **Show** button. The button says Minimise and Expand and never Show, because Show on a Not shown line brings a panel back.
+
+### Fixed
+- The Config illustration drew a **Show** button beside a marketplace that is unticked, but the real pane draws none there (the tick in the Config panel is the way back). It now draws what the pane draws, with the new heading. The 54-column illustration draws the new heading too. The screens carry 0.55.9.
+- Instruction file: AGENTS.md says where the fold is kept.
+
 ## [0.55.8] - 2026-12-13
 
 ### Changed

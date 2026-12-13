@@ -1,40 +1,28 @@
 #!/usr/bin/env python3
 """Draw illustrated (not captured) full-screen Dashboard views as SVG, with made-up content.
-Usage: python3 make_screenshots.py <out dir>   (the README's docs/screenshots folder)
-Writes dashboard-feed.svg, config.svg and dashboard-narrow.svg. Every name drawn is made up."""
+Usage: python3 -I make_screenshots.py <out dir>   (the README's docs/screenshots folder)
+Writes dashboard-feed.svg, message-a-session.svg, reload-all-confirm.svg, reload-all-result.svg, next-steps.svg,
+not-shown.svg, config.svg and dashboard-narrow.svg. Every name drawn is made up, and every fixed sentence is one the pane says.
+The pieces are in screen_parts.py and the panes in screen_panes.py, beside this file."""
 import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-BG, FG, DIM, ACC, OK, WARN, ORG = "#1e1f29", "#e6e6ee", "#8a8fa8", "#8be9fd", "#50fa7b", "#f1c40f", "#ffb86c"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from screen_panes import feed_pane, message_pane, next_steps_pane, not_shown_pane, reload_confirm_pane, reload_result_pane
+from screen_parts import ACC, DIM, FEED_W, FG, OK, ORG, WARN, VERSION, L, not_shown, rule
+
 BAR = "#2b2d3f"
+BG = "#1e1f29"
 CW, LH = 8.4, 19
 CHAT_W = 96
 MIN_ROWS = 38
 
-def L(*runs):
-    return [(r, FG) if isinstance(r, str) else r for r in runs]
-
-def rule(title, width, tail=""):
-    t = f"── {title} "
-    fill = width - len(t) - (len(tail) + 1 if tail else 0)
-    runs = [(t + "─" * fill, ACC)]
-    if tail:
-        runs.append((" " + tail, ACC))
-    return runs
-
-def row(name, folder, ident, state, where, hot=False):
-    col = OK if state in ("busy", "command") else FG
-    return L(("  ", FG), (f"{name:<22}", FG), (f"{folder:<24}", OK if hot else FG),
-             (f"{ident:<10}", DIM), (f"{state:<9}", col), (where, FG))
-
-def header():
-    return L(("  " + f"{'Session':<22}{'Folder':<24}{'Id':<10}{'State':<9}Where", DIM))
-
 CHAT = [
     L(("● ", FG), "The Dashboard update is installed. Run /reload-plugins and the pane picks it up."),
     L(),
-    L("  - ", ("Dashboard 0.55.8:", FG), " installed. Session control, Next steps and Config are built in."),
+    L("  - ", ("Dashboard " + VERSION + ":", FG), " installed. Session control, Next steps and Config are built in."),
     L("  - ", ("mod-kit 1.19.1:", FG), " installed with it. It carries the mod-builder skill and the validator."),
     L("  - ", ("Weekly planner panel:", FG), " listed under Not shown until you tick its marketplace in"),
     L("    Config."),
@@ -58,52 +46,15 @@ CHAT = [
 TABS = ["home", "diy-shed", "garden", "mod-builder", "dashboard", "inbox", "planner", "talk-coach", "readme", "terminal"]
 ACTIVE = "dashboard"
 
-FEED_W = 80
-SESSIONS = [
-    ("dashboard-update", "~/projects/dashboard", "a41c09de", "idle", "bg (you)", True),
-    ("diy-shed-build", "~/projects/shed", "7be2d315", "busy", "tab", False),
-    ("garden-beds", "~/projects/garden", "c93f1a70", "idle", "tab", False),
-    ("mod-builder-pane", "~/projects/mods", "1d58e6b4", "busy", "tab", False),
-    ("inbox-triage", "~/projects/inbox", "e0a7732c", "idle", "tmux", False),
-    ("weekly-planner", "~/projects/planner", "5f2c8b19", "idle", "tab", False),
-    ("talk-coach", "~/projects/talk", "3a90d6e4", "idle", "tab", False),
-    ("readme-refresh", "~/projects/readme", "b7164c02", "idle", "tmux", False),
-    ("terminal-setup", "~/projects/terminal", "f2e8109a", "idle", "tab", False),
-    ("prompt-audit", "~/projects/audit", "68c3a7d1", "idle", "tmux", False),
-    ("sketchup-bench", "~/projects/bench", "0d4b95fe", "command", "tab", False),
-    ("skills-authoring", "~/projects/skills", "94a1e37b", "idle", "tmux", False),
-    ("opencode-sync", "~/projects/opencode", "d8f50c63", "idle", "tab", False),
-    ("html-handout", "~/projects/handout", "2c76b8a5", "idle", "tmux", False),
-    ("birthday-emails", "~/projects/emails", "e91d3f08", "idle", "tab", False),
-    ("scratch", "/tmp/scratch", "7a05c4b2", "idle", "tab", False),
-]
-
-def feed_pane():
-    p = [
-        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
-        L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
-        L(("  View: ( ) Feed (•) One at a time", FG)),
-        L(("  Feed shows every panel in one list. One at a time shows one panel.", DIM)),
-        L("  ", ("■", OK), " Session control  ", ("□", FG), " Next steps  ", ("□", FG), " Decision  ", ("□", FG), " Plan  ", ("□", FG), " Config"),
-        L("  ", ("□", FG), " DIY build  ", ("□", FG), " Garden notes  ", ("□", FG), " Inbox triage  ", ("□", FG), " Weekly planner"),
-        L(("[ Turn all on ]", ACC)),
-        L(),
-        rule("Session control (16, pinned): 2 busy", FEED_W, "[ Unpin ]"),
-        L(("  Press a session to message it, open its tab or reload its plugins. Id is the", DIM)),
-        L(("  start of the session id. Where is the tab or tmux session it runs in.", DIM)),
-        header(),
-    ]
-    for i, s in enumerate(SESSIONS):
-        p.append(row(*s[:5], hot=s[5]))
-        if i == 8:
-            p.append(L(("[ Message ]", ACC), " ", ("[ Go to tab ]", ACC)))
-    p.append(L(("[ Show fewer ]", ACC)))
-    return p
-
 SCREENS = {
     "dashboard-feed": ("Dashboard: one panel at a time", FEED_W, ACTIVE, feed_pane()),
+    "message-a-session": ("Message a session: press it, press Message, type after the prompt", FEED_W, ACTIVE, message_pane()),
+    "reload-all-confirm": ("Reload all: who will be typed into and who is skipped", FEED_W, ACTIVE, reload_confirm_pane()),
+    "reload-all-result": ("Reload all: what each session came to", FEED_W, ACTIVE, reload_result_pane()),
+    "next-steps": ("Next steps: copy a command, then paste it in the chat", FEED_W, ACTIVE, next_steps_pane()),
+    "not-shown": ("Not shown: what is held back and why, with a Minimise button", FEED_W, ACTIVE, not_shown_pane()),
     "config": ("Config: ticks and picks, never free text", FEED_W, ACTIVE, [
-        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
+        L(("Marketplace Dashboard ", FG), (VERSION, DIM)),
         L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
         L(),
         rule("Config", FEED_W, "[ Pin ]"),
@@ -122,12 +73,12 @@ SCREENS = {
         L("  Open Mod check at session start  ", ("i", ACC)),
         L("    (•) Off   ( ) On"),
         L(),
-        rule("Not shown", FEED_W),
-        L(("  example-marketplace: unticked in Config", DIM)),
-        L(("[ Show ]", ACC)),
+        not_shown("Not shown (1)", "[ Minimise ]"),
+        L(("  Example panel (example-plugin): its marketplace is unticked. Tick it under", DIM)),
+        L(("    Show panels from these marketplaces in the Config panel to show it", DIM)),
     ]),
-    "dashboard-narrow": ("The same pane at 54 columns", 54, ACTIVE, [
-        L(("Marketplace Dashboard ", FG), ("0.55.8", DIM)),
+    "dashboard-narrow": ("The same pane at 54 columns, with Not shown minimised", 54, ACTIVE, [
+        L(("Marketplace Dashboard ", FG), (VERSION, DIM)),
         L(("[ Refresh (f) ]", ACC), " ", ("[ Reload plugins (u) ]", ACC)),
         L(("  View: (•) Feed ( ) One at a time", FG)),
         L(),
@@ -137,10 +88,13 @@ SCREENS = {
         L("      Write the README ", ("#12 ↗", ACC)),
         L(("[ Open in terminal ]", ACC)),
         L(),
-        rule("Not shown", 54),
-        L(("  Inbox triage: needs a newer Dashboard", DIM)),
+        not_shown("Not shown (1)", "[ Expand ]"),
     ]),
 }
+
+# What is typed at the prompt under the pane; a screen not named here asks the default question.
+PROMPT = "Which of my panels are greyed out, and why?"
+PROMPTS = {"message-a-session": "/message-session sid:c93f1a70 Can you check the bed layout before I order the soil"}
 
 TOP = 30  # menu bar height
 
@@ -149,7 +103,7 @@ def text(x, y, col, s, size=14, anchor=None):
     return (f'<text x="{x:.1f}" y="{y}" fill="{col}" font-family="Menlo,Consolas,monospace" '
             f'font-size="{size}" xml:space="preserve"{extra}>{escape(s)}</text>')
 
-def draw(caption, pane_w, active, pane):
+def draw(caption, pane_w, active, pane, prompt=PROMPT):
     for r in pane:
         assert sum(len(t) for t, _ in r) <= pane_w, (pane_w, r)
     for r in CHAT:
@@ -193,7 +147,7 @@ def draw(caption, pane_w, active, pane):
     o.append(f'<line x1="20" y1="{div_y}" x2="{W - 20}" y2="{div_y}" stroke="{DIM}" stroke-opacity="0.5"/>')
     o.append(f'<rect x="{W - 40 - len(label) * CW:.1f}" y="{div_y - 10}" width="{len(label) * CW + 8:.1f}" height="20" fill="{BG}"/>')
     o.append(text(W - 36, div_y + 5, DIM, label, 13, "end"))
-    o.append(text(20, div_y + 26, ACC, "❯ ") + text(20 + 2 * CW, div_y + 26, FG, "Which of my panels are greyed out, and why?"))
+    o.append(text(20, div_y + 26, ACC, "❯ ") + text(20 + 2 * CW, div_y + 26, FG, prompt))
     o.append(text(20, div_y + 48, DIM, "  ⏵⏵ accept edits on (shift+tab to cycle)"))
     o.append(text(W - 12, H - 10, DIM, "illustration with made-up names, regenerated each release", 10, "end"))
     o.append("</svg>")
@@ -204,5 +158,5 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for name, (cap, width, active, pane) in SCREENS.items():
         p = out / f"{name}.svg"
-        p.write_text(draw(cap, width, active, pane), encoding="utf-8")
+        p.write_text(draw(cap, width, active, pane, PROMPTS.get(name, PROMPT)), encoding="utf-8")
         print(p)

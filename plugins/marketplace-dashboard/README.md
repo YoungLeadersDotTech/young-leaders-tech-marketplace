@@ -1,8 +1,8 @@
-# marketplace-dashboard (v0.55.8)
+# marketplace-dashboard (v0.55.16)
 
 One pane beside the chat where any installed plugin's panel appears, checked against the mod panel contract. Its built-in panels are Session control, Decision, Next steps and Config; every other panel is a guest's, drawn from the plain data a plugin sends.
 
-**Status: 0.55.8.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
+**Status: 0.55.16.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
 
 ## How the mods fit together
 
@@ -65,7 +65,7 @@ More plugins are added to this table as they join the toolchain.
 - **Decision**: what you are being asked to judge, drawn while a question box is open. See "Decision panel".
 - **Next steps**: "N of M steps ready" and what to do with the rows (copy a command, then paste it in the chat), read from a marketplace's own `.claude-plugin/next-steps.json`, one row and one **Copy** button a step. See "Next steps".
 - **Config**: the settings of every installed mod, grouped by plugin (this Dashboard's, mod-kit's, Claude Code's own built-in mods and any plugin that ships a mod). Every setting is here and changed here. A toggle or a choice steps when pressed, and a several-of-a-list setting is a column of ticks. A plugin that declares its settings in `panel.json` (panel contract 6) has them listed under its name; none of those is free text. Each row starts with an `i`. Press it and a block opens under the row saying what the setting does and when a change takes effect (press it again, or another row's `i`, to close it). A free-text setting of a mod this Dashboard does not own is shown, never typed into, with "set in Claude Code's own settings"; none of this Dashboard's own settings is typed. Pinned panels and Preferred panel order are ticks of its panels (kept in the order you tick them, and numbered). Show panels from these marketplaces and Marketplaces to read and trust are ticks of every marketplace added to Claude Code on this machine (the first is every one ticked until you untick it), whether or not anything is installed from it yet (with none added, the row says "nothing to tick yet"). Pane colours is one setting, shown once, for the Dashboard and the Mod check pane. This Dashboard's and mod-kit's settings are kept in `settings.json` in the Dashboard folder and appear nowhere on Claude Code's `/config` page; another plugin's settings stay in Claude Code and are edited from here too. A setting that looks like a secret is not listed. An older install's values are carried over the first time.
-- **Each guest's panel**: drawn from the plain data a plugin sends. One panel per plugin and panel id, however many copies are installed. Panels with a problem are greyed out under **Not shown** with the reason, and panels you chose to hide have a **Show** button.
+- **Each guest's panel**: drawn from the plain data a plugin sends. One panel per plugin and panel id, however many copies are installed. Panels with a problem are greyed out under **Not shown** with the reason, and panels you chose to hide have a **Show** button. The Not shown heading carries a count, for example `Not shown (7)`, and a **Minimise** button that folds the list to that one line; **Expand** opens it again. The choice is kept for the next session. While the Dashboard's settings file cannot be read, the warning that says so is always shown and the button is not offered.
 - **Panel notes**: the full check's warnings are one muted `Panel notes (N)` line with a **Show** button, in plain words with no rule code.
 - **Footer**: two links, `Website` and `Marketplace`.
 
@@ -77,7 +77,11 @@ Config is where every mod's settings live, and every one is a tick or a pick:
 
 ![The Config panel with a tick per marketplace and a Not shown list](./docs/screenshots/config.svg)
 
-*Illustrations with made-up project names, redrawn for each release by `scripts/make_screenshots.py`. The layout and wording follow the real pane.*
+Panels the Dashboard holds back are listed under **Not shown** with the reason, and **Minimise** folds the list to its heading (**Expand** opens it again):
+
+![The Not shown list open, with a panel that needs a newer Dashboard, two unticked marketplaces and a panel you hid](./docs/screenshots/not-shown.svg)
+
+*Illustrations with made-up session and project names, redrawn for each release by `scripts/make_screenshots.py`. The layout and wording follow the real pane.*
 
 ## Session control
 
@@ -123,6 +127,8 @@ Most of what the Dashboard does is reading. This is everything it writes, sends 
 
 Press a session in Session control, then **Message**. The prompt box is filled with `/message-session sid:<first 8> `; type the message after it and press Enter. A draft already in the prompt box is never replaced.
 
+![A session pressed in Session control, with the prompt box filled with the message command](./docs/screenshots/message-a-session.svg)
+
 - The message is sent in the background with Claude Code's own session-to-session messaging, to a live session on this machine only. It never goes to this session, and a message over 4,000 characters is not sent.
 - The other session reads it at its next step. A session in a different permission mode holds it until its person accepts it, so a sent message is not yet a read one.
 - The message asks for a reply in a fixed shape (`Reply from`, `Status`, `Doing`, `Needs`, `Reload needed`). The reply shows under the session. Until then the row says `sent HH:MM, waiting for a reply`.
@@ -142,6 +148,12 @@ Typing into another session is off by default. With it off, **Reload plugins** c
 ### Reload all
 
 **Reload all** is under the sessions list while a session other than this one is behind. Its first step types nothing. It reads each behind session's screen and lists who will be typed into and who is skipped, with the reason. Only **Type it into N** types, one session at a time, with the screen read again right before the keys. It needs **Type into other sessions** on.
+
+![Reload all asking before it types: who will be typed into, who is skipped and why](./docs/screenshots/reload-all-confirm.svg)
+
+When it has typed, each session has a line saying what came of it:
+
+![Reload all finished: 5 reloaded, 3 skipped, one line for each session](./docs/screenshots/reload-all-result.svg)
 
 A session is skipped when its box holds real typing, a question or permission box is open, a working line is on screen, it is not idle, it is a background session, or it runs in an app this cannot drive. The checks cannot be perfect, because Claude Code can change how it draws its prompt box, and a session can change between the last read and the keys.
 
@@ -191,7 +203,9 @@ The panel shows the question and its options first, then the text under a `Conte
 
 ## Next steps
 
-A built-in panel with one summary line, "N of M steps ready; K not installed. Copy a command, then paste it in the chat." The steps are not built into the Dashboard. It reads `.claude-plugin/next-steps.json` beside the manifest of the marketplace it was installed from (found in Claude Code's own record of where each marketplace is kept) and of each marketplace you tick under **Marketplaces to read and trust** (`marketplaces`). A step is drawn once, from the first marketplace to name it, and its install command names that marketplace. The open-PR check is for the first marketplace with a file, normally the install marketplace. Each step names the skill it runs and the plugin that holds it.
+A built-in panel with one summary line, "N of M steps ready; K not installed. Copy a command, then paste it in the chat." The steps are not built into the Dashboard. It reads `.claude-plugin/next-steps.json` beside the manifest of the marketplace it was installed from (found in Claude Code's own record of where each marketplace is kept) and of each marketplace you tick under **Marketplaces to read and trust** (`marketplaces`), leaving out any you untick under **Show panels from these marketplaces** (the install marketplace too). With every one of them unticked it says so, and with an unreadable settings file it is held back and says that. A step is drawn once, from the first marketplace to name it, and its install command names that marketplace. The open-PR check is for the first marketplace with a file, normally the install marketplace. Each step names the skill it runs and the plugin that holds it.
+
+![Next steps with eight of nine steps ready and one not installed, each with a Copy button](./docs/screenshots/next-steps.svg)
 
 Each step is one row holding its title and the command that does it, with one **Copy** button beside it. A step that is ready shows a `✓` and its skill command, so you can see which are ready; a step whose plugin is not installed shows the install command for that marketplace. Nothing is drawn twice and no command sits in a block of its own. A step to open the Dashboard itself is never drawn, since the panel is only seen inside it. Steps sit under `Everyday tools`, `Discovery and PM` and `Authors: tools for building plugins`, with a blank line above each, and every title starts in one column whatever its group. When the title and command do not fit on one line, **Copy** stays on the title's line and the command sits muted under it, one step in, cut with an ellipsis when it is wider than the pane (Copy still copies all of it).
 
@@ -344,7 +358,7 @@ The full check is cached by the panel file's text, the marketplace the plugin wa
 
 ## Display consent
 
-Panels from a home marketplace always show. Home is the marketplace this Dashboard was installed from, read from Claude Code's install record, plus every marketplace you tick under **Marketplaces to read and trust** (`marketplaces`), which lists every marketplace added to Claude Code on this machine. Under **Show panels from these marketplaces** (`hiddenMarketplaces`, 0.55.0) every marketplace added to Claude Code is ticked until you untick it, a marketplace added later is ticked too, and an unticked marketplace's panels do not show and do not ask, whatever you answered before and even if it is a home marketplace; they are listed under "Not shown" with the reason. A panel from any other marketplace, or a local `--plugin-dir` copy, asks once: "Show panel from <plugin>?", answered with **Show** or **Hide** while the pane has focus. The answer is kept per plugin, marketplace and panel.
+Panels from a home marketplace always show. Home is the marketplace this Dashboard was installed from, read from Claude Code's install record, plus every marketplace you tick under **Marketplaces to read and trust** (`marketplaces`), which lists every marketplace added to Claude Code on this machine. Under **Show panels from these marketplaces** (`hiddenMarketplaces`, 0.55.0) every marketplace added to Claude Code is ticked until you untick it, a marketplace added later is ticked too, and an unticked marketplace's panels do not show and do not ask, whatever you answered before and even if it is a home marketplace; they are listed under "Not shown" with the reason, and Next steps does not read its steps file either. A panel from any other marketplace, or a local `--plugin-dir` copy, asks once: "Show panel from <plugin>?", answered with **Show** or **Hide** while the pane has focus. The answer is kept per plugin, marketplace and panel.
 
 ### What the checks can and cannot trust
 

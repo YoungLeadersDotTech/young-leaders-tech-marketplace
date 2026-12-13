@@ -15,6 +15,7 @@ import {
   ghProblem,
   keepEnv,
   noStepsView,
+  withoutUnticked,
   recordedRepo,
   sourceRepo,
   nextStepsBroken,
@@ -367,6 +368,25 @@ test('a marketplace with no next steps file, or none to read from, says so in fi
   expect(source.status?.level).toBe('info')
   expect(source.status?.text).toBe('This Dashboard was not installed from a marketplace: tick one in the Config panel (Marketplaces to read and trust)')
   expect(source.title).toBe('Next steps')
+})
+
+test('an unticked marketplace is never read for Next steps, whether it is the install one, a ticked one or an old nextSteps name', () => {
+  expect(withoutUnticked(['install-market', 'ticked-market', 'old-market'], ['install-market'])).toEqual(['ticked-market', 'old-market'])
+  expect(withoutUnticked(['install-market', 'ticked-market', 'old-market'], ['old-market'])).toEqual(['install-market', 'ticked-market'])
+  expect(withoutUnticked(['install-market'], ['install-market'])).toEqual([])
+  expect(withoutUnticked(['install-market', 'ticked-market'], [])).toEqual(['install-market', 'ticked-market'])
+})
+
+test('every marketplace unticked is a plain state, and an unreadable settings file is a warning, both in fixed words', () => {
+  const all = noStepsView('all-unticked')
+  expect(checkView(all).ok).toBe(true)
+  expect(all.status?.level).toBe('info')
+  expect(all.status?.text).toBe('Every marketplace this Dashboard reads is unticked: tick one under Show panels from these marketplaces in the Config panel')
+  const bad = noStepsView('unreadable')
+  expect(checkView(bad).ok).toBe(true)
+  expect(bad.status?.level).toBe('warn')
+  expect(bad.status?.text).toBe("Next steps is held back: the Dashboard's settings file could not be read. Fix it and press Refresh")
+  expect(bad.sections).toEqual([])
 })
 
 test('a gh failure is named in fixed words, never with gh output', () => {
