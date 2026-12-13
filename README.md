@@ -16,12 +16,12 @@ If you only want to install, jump to [Quick install](#quick-install). Add the ma
 
 ## Mods
 
-A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a status line entry or a pop-up message. Two plugins here make mods work together:
+A mod is a plugin that draws on Claude Code's own screen, as a pane beside the chat, a band above the prompt, a status line entry or a pop-up message. Two plugins here make mods work together:
 
 - **[marketplace-dashboard](./plugins/marketplace-dashboard/README.md)** is one pane where every installed plugin's panel appears.
-- **[mod-kit](./plugins/mod-kit/README.md)** is the toolchain for building your own mod: the `mod-builder` skill, the mod validator and the panel registry the Dashboard reads.
+- **[mod-kit](./plugins/mod-kit/README.md)** is the toolchain for building your own mod, made of the `mod-builder` skill, the mod validator and the panel registry the Dashboard reads.
 
-The full guide is the [Dashboard README](./plugins/marketplace-dashboard/README.md): how the mods fit together, the install order, building a mod and the validations.
+The full guide is the [Dashboard README](./plugins/marketplace-dashboard/README.md), which covers how the mods fit together, the install order, building a mod and the validations.
 
 ## Quick install
 
@@ -51,7 +51,7 @@ After installing, run `/reload-plugins` to activate them in the current session.
 
 ### "Permission denied (publickey)" when adding the marketplace?
 
-You don't have SSH auth set up for GitHub yet. The fix: run `gh auth login` once
+You don't have SSH auth set up for GitHub yet. The fix is to run `gh auth login` once
 for HTTPS and once for SSH (pick the SSH protocol on the second run, accept the
 default key). HTTPS handles regular Git operations; SSH is what
 `/plugin marketplace add git@github...` actually uses.
@@ -105,7 +105,7 @@ Think of the Dashboard as the front desk of your Claude Code session. One pane o
 
 On a Mac, install `terminal-setup-macos` first (`/plugin install terminal-setup-macos@young-leaders-tech-marketplace`, then run its `terminal-setup-install` skill) for a terminal set up for the Dashboard.
 
-For full details about the Dashboard, go to the [Dashboard README](./plugins/marketplace-dashboard/README.md): the install order, how the mods fit together, what every panel does, adding a panel from your own plugin, [building a mod with `/mod-kit:mod-builder`](./plugins/marketplace-dashboard/README.md#building-a-mod-with-mod-kitmod-builder) and [the validations](./plugins/marketplace-dashboard/README.md#validations).
+For full details about the Dashboard, go to the [Dashboard README](./plugins/marketplace-dashboard/README.md), which covers the install order, how the mods fit together, what every panel does, adding a panel from your own plugin, [building a mod with `/mod-kit:mod-builder`](./plugins/marketplace-dashboard/README.md#building-a-mod-with-mod-kitmod-builder) and [the validations](./plugins/marketplace-dashboard/README.md#validations).
 
 ## Local development helper
 
