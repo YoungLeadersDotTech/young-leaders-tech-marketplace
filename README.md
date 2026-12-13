@@ -12,13 +12,14 @@ You install them one at a time, and each has its own version, manifest and READM
 - **Authoring tools** - writing and validating Claude Code skills and agents, auditing prompts, and syncing Claude Code assets into OpenCode.
 - **Mods** - the **Dashboard**, one pane beside the chat where any installed plugin can show its own panel, and **mod-kit**, the kit and the `mod-builder` skill for making your own mod, with a validator that checks it before you share it.
 
-The story below follows the mods from the problem they solve to the way you build one of your own. If you only want to install, jump to [Quick install](#quick-install). Add the marketplace once, then install the plugins you want.
+The mods are explained below, from the problem they solve to the way you build one of your own. If you only want to install, jump to [Quick install](#quick-install). Add the marketplace once, then install the plugins you want.
 
-## The story of the mods
+## How the mods fit together
 
-**It starts with a crowded screen.** A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a line in the status bar, a pop-up message. One mod fits. The trouble comes with the second and the third. Each one wants its own pane, each pane wants the same strip of terminal, and you end up choosing which of your plugins gets to be seen.
+A mod is a plugin that draws on Claude Code's own screen: a pane beside the chat, a band above the prompt, a status line entry or a pop-up message. One mod fits. The trouble comes with the second and the third: each wants its own strip of terminal, and you end up choosing which plugin gets to be seen. Two plugins here sort that out.
 
-**So there is one pane, and plugins take turns in it.** That is the Dashboard. Install it and a single pane opens beside the chat. Any plugin that has something to show hands it a small file called `panel.json` and some plain data, and its panel appears in the Dashboard next to the others. The Dashboard also carries four panels of its own, so even on its first day it has something to say: which sessions are running, what you are being asked to decide, what to do next, and how every mod is set up.
+- **[marketplace-dashboard](./plugins/marketplace-dashboard/README.md)** is the host. It opens one pane beside the chat, and any installed plugin's panel appears in it. A plugin ships a small `panel.json` and sends plain data; the Dashboard draws it and checks it against the panel contract. It also carries four panels of its own: which sessions are running, what you are being asked to decide, what to do next, and how every mod is set up.
+- **[mod-kit](./plugins/mod-kit/README.md)** is the toolchain for building one. It has the `mod-builder` skill, the mod validator, the panel registry the Dashboard reads, and copyable pane components.
 
 ```mermaid
 flowchart LR
@@ -29,9 +30,14 @@ flowchart LR
     F[Built-in panels: Session control, Decision, Next steps, Config] --> D
 ```
 
-**Then comes the question of trust.** A pane that anyone's plugin can draw into has to be careful about what it lets through. Plain data crosses over and functions do not. A panel that breaks the contract is greyed out with the reason written next to it, so a broken panel explains itself. Links and buttons that open things go through an allowlist, and every setting is a tick or a pick, never free text.
+What the design commits to:
 
-**And then you want to build your own.** That is what `mod-kit` is for, and the section on building a mod picks up here. It comes with `mod-builder`, which walks you through a mod one step at a time, and with a validator that checks the finished mod against the mistakes other mods have already made, so you find them before anyone else does.
+- **One pane, plugins take turns.** No plugin needs its own strip of terminal.
+- **Plain data only.** Data crosses between plugins and functions do not.
+- **A failing panel explains itself.** A panel that breaks the contract is greyed out under **Not shown** with the reason next to it.
+- **Checked, not trusted.** Links and buttons that open things go through an allowlist, and every setting is a tick or a pick, never free text.
+
+Read on for [the Dashboard](#the-dashboard), then [building a mod](#building-a-mod-with-mod-kitmod-builder) and [the validations](#validations).
 
 ## Quick install
 
@@ -99,6 +105,17 @@ Verify with `/plugin marketplace list`.
 | [no-notes-talk-coach](./plugins/no-notes-talk-coach/README.md) | 1.1.0 | Learn a talk off without notes: turns a deck or script into a rehearsal pack and an offline HTML coach with a chapter map, cue words, a timed drill, a self-quiz and a plan that counts back from talk day. Tailored for ADHD, useful for all. |
 | [diy-sketchup-mcp](./plugins/diy-sketchup-mcp/README.md) | 0.1.0 | The opt-in SketchUp add-on for `diy-build-companion`. That plugin already carries the SketchUp tips and guidance; this one only registers the community SketchUp MCP server so Claude Code can drive SketchUp desktop. **Warning: it includes `eval_ruby`, which runs arbitrary Ruby, so enable it only when you want it.** Setup and trust guidance are in its [README](./plugins/diy-sketchup-mcp/README.md). |
 
+## Status and known limits
+
+| Plugin | Status | Note |
+|---|---|---|
+| marketplace-dashboard | Available, 0.55.2 | The newest tree features (PR links, count links, Open in terminal, the per-marketplace tick) are tested through the engine and have not yet had a long run in a live session. |
+| mod-kit | Available, 1.19.1 | Installs with the Dashboard. The `mod-builder` skill needs a person at the screen for the on-screen checks; a headless run stops before the merge. |
+| diy-sketchup-mcp | Opt-in | Includes `eval_ruby`, which runs arbitrary Ruby. Enable it only when you want SketchUp. |
+| Everything else | Available | Each plugin's README has its own notes. |
+
+The screens in this README are illustrations with made-up project names, drawn from the real layout and redrawn for each release. They are not captures.
+
 ## The Dashboard
 
 Think of the Dashboard as the front desk of your Claude Code session. Install `marketplace-dashboard` with `/plugin install marketplace-dashboard@young-leaders-tech-marketplace`. It needs `mod-kit`, which installs with it. When the session asks whether to turn mods on, answer "Turn them on". The **Dashboard** pane then opens beside the chat when a session starts in a wide enough terminal; otherwise run `/marketplace-dashboard:show-dashboard`. If the pane cannot be placed, the status line shows a `Dashboard: ...` summary and a pop-up message says why.
@@ -140,7 +157,18 @@ When you have more panels than you want, the choice is yours. In Config, **Show 
 
 Building a mod by hand goes wrong in quiet ways. You change a pane and it looks fine in your terminal, then it spills over the edge in a narrower one. You fix one thing and an earlier feature disappears with it. A mod that counts something shows a number that looks wrong, because it could not see what happened before it loaded, and nothing on screen says where it started counting. `mod-builder` exists so each of those is met on purpose, at the step where it can be caught.
 
-Install `mod-kit`, then say "build a mod" or run `/mod-kit:mod-builder`. It asks once whether this is a **new mod** or a **change to an existing one**, then walks you through eleven steps and keeps a task list, so a build that pauses shows where it stopped. Here is the walk, in the order you take it.
+Install `mod-kit`, then say "build a mod" or run `/mod-kit:mod-builder`. It asks once whether this is a **new mod** or a **change to an existing one**, then walks you through eleven steps and keeps a task list, so a build that pauses shows where it stopped. Here is the toolchain at a glance, then the walk in the order you take it.
+
+| Stage | Tool | Where it comes from | What you get |
+|---|---|---|---|
+| Start | `/mod-kit:mod-builder` | mod-kit | An eleven-step walk with a task list |
+| Environment | Mod check pane | mod-kit, turned on in the Dashboard's Config | Green rows, or a named fix |
+| Authoring | `plugin-authoring` | Built into Claude Code | The mod API and hot reload |
+| Check | Mod validator | mod-kit | `FAIL` or `WARN` with rule, file and line |
+| Check | `claude plugin validate`, `claude plugin test`, `tsc` | Claude Code and TypeScript | Manifest, tests and type results |
+| Check | Ship check | mod-kit | The four checks above in one command |
+| Prove | Claim check | mod-kit | A failure when the changelog and the drawn pane disagree |
+| See | Render at 54, 67 and 90 columns | mod-builder step 6 | A look at the real pane before merge |
 
 ```mermaid
 flowchart TD
