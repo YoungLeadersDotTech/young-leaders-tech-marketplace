@@ -1,12 +1,12 @@
 # opencode-sync
 
-**Version**: 1.8.0
+**Version**: 1.8.1
 **Author**: Young Leaders Tech
 **License**: MIT
 
 ## Overview
 
-`opencode-sync` keeps one canonical agent ecosystem usable across Claude Code and OpenCode.
+`opencode-sync` keeps one canonical set of agents usable across Claude Code and OpenCode.
 Skills and rules stay single-source where possible, while agents, MCP config, and discovery wiring
  are translated or exposed in the places OpenCode actually reads.
 
