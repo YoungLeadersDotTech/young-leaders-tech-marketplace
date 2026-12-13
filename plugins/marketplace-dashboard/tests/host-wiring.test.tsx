@@ -1056,6 +1056,66 @@ for (const surface of SURFACES) {
     await ui.unmount()
   })
 
+  // Seen live on 0.55.10: the steps of a marketplace that was unticked were still drawn ("not respecting settings").
+  // A marketplace unticked in "Show panels from these marketplaces" is not read for Next steps either, the install one included. (An old nextSteps
+  // value is read only when no marketplaces value is stored, which this engine always stores, so the filter on it is not wired here.)
+  test(`an unticked install marketplace is not read for Next steps: the ticked marketplace's steps are drawn and no gh runs (${surface})`, async ($, on) => {
+    const SECOND = JSON.stringify({ version: 1, steps: [{ id: 'second-step', title: 'Try the second thing', skill: 'omega:go', plugin: 'omega', group: 'core' }] })
+    const eng = nextEngine(on, { config: { 'marketplace-dashboard.hiddenMarketplaces': 'corp-market', 'marketplace-dashboard.marketplaces': 'acme-market' } })
+    market(eng, 'acme-market', SECOND, ['omega'])
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Text', text: /Try the second thing/ }))
+    const text = await joined(ui)
+    expect(text).not.toContain('Plan a piece of work')
+    expect(text).not.toContain('corp-market')
+    expect(eng.readPaths.some(p => p.includes('marketplaces/corp-market/.claude-plugin/next-steps.json'))).toBe(false)
+    expect(eng.ran.some(a => a[0] === 'gh')).toBe(false)
+    await ui.unmount()
+  })
+
+  test(`with every marketplace unticked Next steps says so and reads no file (${surface})`, async ($, on) => {
+    const eng = nextEngine(on, { config: { 'marketplace-dashboard.hiddenMarketplaces': 'corp-market', 'marketplace-dashboard.marketplaces': '' } })
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Text', text: /unticked/ }))
+    const text = await joined(ui)
+    expect(text).toContain('Every marketplace this Dashboard reads is unticked')
+    expect(text).not.toContain('Plan a piece of work')
+    expect(eng.readPaths.some(p => p.endsWith('next-steps.json'))).toBe(false)
+    expect(eng.ran.some(a => a[0] === 'gh')).toBe(false)
+    await ui.unmount()
+  })
+
+  test(`when the settings file cannot be read Next steps is held back and says why, like the guest panels (${surface})`, async ($, on) => {
+    // The default pull requests are left in, and the file asks for them, so a gh run would show.
+    const eng = nextEngine(on)
+    eng.lock.listFails = true
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Text', text: /Next steps is held back/ }))
+    expect(await joined(ui)).not.toContain('Plan a piece of work')
+    expect(eng.readPaths.some(p => p.endsWith('next-steps.json'))).toBe(false)
+    expect(eng.ran.some(a => a[0] === 'gh')).toBe(false)
+    await ui.unmount()
+  })
+
+  // The new Next steps states fit the three measured pane widths.
+  for (const cols of [54, 67, 90]) {
+    for (const [name, config, listFails] of [['every marketplace unticked', { 'marketplace-dashboard.hiddenMarketplaces': 'corp-market', 'marketplace-dashboard.marketplaces': '' }, false], ['settings file unreadable', {}, true]] as const) {
+      test(`at ${cols} columns Next steps with ${name} fits the pane (${surface})`, async ($, on) => {
+        const eng = nextEngine(on, { ghPrs: [], config })
+        eng.lock.listFails = listFails
+        await $.session.start(START)
+        const ui = await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, bodyColumns: cols } })
+        await settleLong(async () => /unticked|held back/.test(await joined(ui)) || undefined)
+        const lines = await lineTexts(ui)
+        for (const line of lines) expect(cellWidth(line), line).toBeLessThanOrEqual(cols)
+        await ui.unmount()
+      })
+    }
+  }
+
   test(`a next steps file cannot send gh anywhere: only the repo the marketplace was added from is asked (${surface})`, async ($, on) => {
     const sly = JSON.stringify({ version: 1, approvalPrs: true, repo: 'evil.example/o/r', marketplaces: { 'corp-market': { repo: 'evil.example/o/r', add: 'o/r' } }, steps: NEXT_STEPS })
     const eng = engine(on, { extra: [DASH_FROM('corp-market'), GAMMA], ghPrs: [corpPr(5, ['alpha'])] })
@@ -4353,6 +4413,102 @@ for (const surface of SURFACES) {
     expect(text).not.toContain('Show panel from')
     // It is a plain line: no button brings the panel back from here, the tick in the Config panel does.
     expect(await ui.find({ type: 'Button', text: /^Show$/ })).toBeUndefined()
+    await ui.unmount()
+  })
+
+  // T-12-51 (2026-12-13): "a minimise button on the warnings about not shown so people can hide all the text".
+  // The button reads Minimise and Expand, never Show, because a Show button on a Not shown line brings a hidden panel back.
+  const UNTICKED = { guest: true, kitContract: 4, config: { 'marketplace-dashboard.hiddenMarketplaces': 'elsewhere' } } as const
+
+  test(`the Not shown heading carries a count and a Minimise button, and the list is open to start with (${surface})`, async ($, on) => {
+    engine(on, UNTICKED)
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(async () => /Not shown/.test(await joined(ui)))
+    const text = await joined(ui)
+    expect(text).toMatch(/Not shown \(1\)/)
+    expect(text).toContain('Guest X (guest-x): its marketplace is unticked')
+    expect((await ui.find({ type: 'Button', key: 'notshown:toggle' }))?.text).toMatch(/Minimise/)
+    await ui.unmount()
+  })
+
+  test(`pressing Minimise hides every reason and keeps the count, and Expand brings them back (${surface})`, async ($, on) => {
+    engine(on, UNTICKED)
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Button', key: 'notshown:toggle' }))
+    await ui.press({ key: 'notshown:toggle' })
+    await settleLong(async () => !/its marketplace is unticked/.test(await joined(ui)) || undefined)
+    const closed = await joined(ui)
+    expect(closed).toMatch(/Not shown \(1\)/)
+    expect(closed).not.toContain('Tick it under Show panels from these marketplaces')
+    expect((await ui.find({ type: 'Button', key: 'notshown:toggle' }))?.text).toMatch(/Expand/)
+    await ui.press({ key: 'notshown:toggle' })
+    await settleLong(async () => /its marketplace is unticked/.test(await joined(ui)) || undefined)
+    expect((await ui.find({ type: 'Button', key: 'notshown:toggle' }))?.text).toMatch(/Minimise/)
+    await ui.unmount()
+  })
+
+  test(`the choice is kept for the next session, and a Refresh keeps it (${surface})`, async ($, on) => {
+    const eng = engine(on, UNTICKED)
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Button', key: 'notshown:toggle' }))
+    await ui.press({ key: 'notshown:toggle' })
+    await settleLong(async () => eng.store.get('not-shown-minimised') === true || undefined)
+    await ui.press({ key: 'Refresh:' })
+    await settleLong(async () => /Not shown \(1\)/.test(await joined(ui)) || undefined)
+    expect(await joined(ui)).not.toContain('its marketplace is unticked')
+    await ui.unmount()
+  })
+
+  // Code review of PR 804: the fail-closed line (an unreadable settings file holds every guest panel back) is the only place that says so,
+  // so a saved fold must never hide it.
+  test(`a saved fold does not hide the settings-file warning, and no button is offered while it shows (${surface})`, async ($, on) => {
+    const eng = engine(on, { guest: true, kitContract: 4 })
+    eng.store.set('not-shown-minimised', true)
+    eng.lock.listFails = true
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(async () => /could not be read, so this panel is held back/.test(await joined(ui)) || undefined)
+    expect(await ui.find({ type: 'Button', key: 'notshown:toggle' })).toBeUndefined()
+    await ui.unmount()
+  })
+
+  test(`two quick presses of Minimise toggle twice, not once (${surface})`, async ($, on) => {
+    engine(on, UNTICKED)
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(() => ui.find({ type: 'Button', key: 'notshown:toggle' }))
+    await Promise.all([ui.press({ key: 'notshown:toggle' }), ui.press({ key: 'notshown:toggle' })])
+    await settleLong(async () => /its marketplace is unticked/.test(await joined(ui)) || undefined)
+    expect((await ui.find({ type: 'Button', key: 'notshown:toggle' }))?.text).toMatch(/Minimise/)
+    await ui.unmount()
+  })
+
+  // The three measured pane widths: the heading with its Minimise or Expand button fits, open and folded.
+  for (const cols of [54, 67, 90]) {
+    test(`at ${cols} columns the Not shown heading and its button fit the pane, open and minimised (${surface})`, async ($, on) => {
+      engine(on, UNTICKED)
+      await $.session.start(START)
+      const ui = await $.ui.mount({ ...PANE, surface, props: { ...PANE.props, bodyColumns: cols } })
+      await settleLong(() => ui.find({ type: 'Button', key: 'notshown:toggle' }))
+      for (const line of await lineTexts(ui)) expect(cellWidth(line), line).toBeLessThanOrEqual(cols)
+      await ui.press({ key: 'notshown:toggle' })
+      await settleLong(async () => !/its marketplace is unticked/.test(await joined(ui)) || undefined)
+      for (const line of await lineTexts(ui)) expect(cellWidth(line), line).toBeLessThanOrEqual(cols)
+      await ui.unmount()
+    })
+  }
+
+  test(`a session that starts with the choice already kept opens with the list minimised (${surface})`, async ($, on) => {
+    const eng = engine(on, UNTICKED)
+    eng.store.set('not-shown-minimised', true)
+    await $.session.start(START)
+    const ui = await $.ui.mount({ ...PANE, surface })
+    await settleLong(async () => /Not shown \(1\)/.test(await joined(ui)) || undefined)
+    expect(await joined(ui)).not.toContain('its marketplace is unticked')
+    expect((await ui.find({ type: 'Button', key: 'notshown:toggle' }))?.text).toMatch(/Expand/)
     await ui.unmount()
   })
 

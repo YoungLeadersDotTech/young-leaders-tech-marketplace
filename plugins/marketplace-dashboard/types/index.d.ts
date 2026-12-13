@@ -97,6 +97,8 @@ declare module 'claude-code' {
       configOpen: Shaped<boolean>
       // Whether the "Panel notes (N)" line shows its detail (T-12-16 c).
       notesOpen: Shaped<boolean>
+      // Whether the Not shown list is folded to its heading and count (T-12-51).
+      notShownMinimised: Shaped<boolean>
       // Whether a pane under 67 columns shows its panel picks behind the Choose button (T-12-32).
       picksOpen: Shaped<boolean>
       configRows: Shaped<ConfigListState>

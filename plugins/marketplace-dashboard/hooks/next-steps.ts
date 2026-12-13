@@ -9,7 +9,7 @@
 // register.tsx feeds it the installed plugins, the marketplace's manifest and its
 // open PRs.
 
-import { NEXT_STEPS_FAILED, NEXT_STEPS_NO_SOURCE, nextStepsNone } from './design'
+import { NEXT_STEPS_ALL_UNTICKED, NEXT_STEPS_FAILED, NEXT_STEPS_NO_SOURCE, NEXT_STEPS_UNREADABLE, nextStepsNone } from './design'
 import { safeText } from './host-logic'
 import type { View, ViewRow } from './host-logic'
 import { LIMITS, clip } from './view-limits'
@@ -365,12 +365,20 @@ export function nextStepsView(p: Inputs): View {
   return { title: TITLE, status: { level, text: clip(parts.join('; '), LIMITS.status) }, sections }
 }
 
-// What the panel says when there are no steps to draw because there is nowhere to read them from, or the
-// marketplace has none: a plain state in fixed words (level info), not a failure. A file that is there but
+// What the panel says when there are no steps to draw because there is nowhere to read them from, the
+// marketplace has none, everything is unticked (plain states in fixed words, level info) or the settings file
+// cannot be read (a warning, held back like the guest panels). A file that is there but
 // holds no readable step is the failure `nextStepsView` draws.
-export function noStepsView(kind: 'no-source' | 'no-file', marketplace = ''): View {
-  const text = kind === 'no-source' ? NEXT_STEPS_NO_SOURCE : nextStepsNone(marketplace)
-  return { title: TITLE, status: { level: 'info', text: clip(text, LIMITS.status) }, sections: [] }
+export function noStepsView(kind: 'no-source' | 'no-file' | 'all-unticked' | 'unreadable', marketplace = ''): View {
+  const text = kind === 'no-source' ? NEXT_STEPS_NO_SOURCE : kind === 'all-unticked' ? NEXT_STEPS_ALL_UNTICKED : kind === 'unreadable' ? NEXT_STEPS_UNREADABLE : nextStepsNone(marketplace)
+  // An unreadable settings file is a fault the person can fix, so it is drawn as a warning; the other states are plain.
+  return { title: TITLE, status: { level: kind === 'unreadable' ? 'warn' : 'info', text: clip(text, LIMITS.status) }, sections: [] }
+}
+
+// The marketplaces Next steps may read: the wanted ones less any unticked in "Show panels from these marketplaces" (the install marketplace and
+// an old nextSteps name included), in their order.
+export function withoutUnticked(wanted: readonly string[], unticked: readonly string[]): string[] {
+  return wanted.filter(n => !unticked.includes(n))
 }
 
 // The gh runs for a marketplace's repo (the one it was added from), in order: its default branch, then its open

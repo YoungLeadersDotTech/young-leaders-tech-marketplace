@@ -9,6 +9,9 @@ import { cellWidth } from './layout'
 export const NEXT_STEPS_FAILED = 'The next steps could not be read: update the marketplace, then press Refresh'
 // 0.44.0: the steps come from the marketplace's own file, so a marketplace without one is a plain state, not a failure.
 export const NEXT_STEPS_NO_SOURCE = 'This Dashboard was not installed from a marketplace: tick one in the Config panel (Marketplaces to read and trust)'
+// 0.55.11: Next steps reads only the marketplaces that are ticked in "Show panels from these marketplaces", and fails closed like the guest panels.
+export const NEXT_STEPS_ALL_UNTICKED = 'Every marketplace this Dashboard reads is unticked: tick one under Show panels from these marketplaces in the Config panel'
+export const NEXT_STEPS_UNREADABLE = "Next steps is held back: the Dashboard's settings file could not be read. Fix it and press Refresh"
 export const nextStepsNone = (marketplace: string) => `${marketplace} has no next steps: nothing to suggest from it`
 // Final polish D3, D4: the pane says what its words mean, in a muted line each, so nobody has to guess.
 export const NEXT_STEPS_HINT = 'Copy a command, then paste it in the chat.'
