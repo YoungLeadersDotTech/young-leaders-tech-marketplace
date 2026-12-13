@@ -105,17 +105,6 @@ Verify with `/plugin marketplace list`.
 | [no-notes-talk-coach](./plugins/no-notes-talk-coach/README.md) | 1.1.0 | Learn a talk off without notes: turns a deck or script into a rehearsal pack and an offline HTML coach with a chapter map, cue words, a timed drill, a self-quiz and a plan that counts back from talk day. Tailored for ADHD, useful for all. |
 | [diy-sketchup-mcp](./plugins/diy-sketchup-mcp/README.md) | 0.1.0 | The opt-in SketchUp add-on for `diy-build-companion`. That plugin already carries the SketchUp tips and guidance; this one only registers the community SketchUp MCP server so Claude Code can drive SketchUp desktop. **Warning: it includes `eval_ruby`, which runs arbitrary Ruby, so enable it only when you want it.** Setup and trust guidance are in its [README](./plugins/diy-sketchup-mcp/README.md). |
 
-## Status and known limits
-
-| Plugin | Status | Note |
-|---|---|---|
-| marketplace-dashboard | Available, 0.55.2 | The newest tree features (PR links, count links, Open in terminal, the per-marketplace tick) are tested through the engine and have not yet had a long run in a live session. |
-| mod-kit | Available, 1.19.1 | Installs with the Dashboard. The `mod-builder` skill needs a person at the screen for the on-screen checks; a headless run stops before the merge. |
-| diy-sketchup-mcp | Opt-in | Includes `eval_ruby`, which runs arbitrary Ruby. Enable it only when you want SketchUp. |
-| Everything else | Available | Each plugin's README has its own notes. |
-
-The screens in this README are illustrations with made-up project names, drawn from the real layout and redrawn for each release. They are not captures.
-
 ## The Dashboard
 
 Think of the Dashboard as the front desk of your Claude Code session. Install `marketplace-dashboard` with `/plugin install marketplace-dashboard@young-leaders-tech-marketplace`. It needs `mod-kit`, which installs with it. When the session asks whether to turn mods on, answer "Turn them on". The **Dashboard** pane then opens beside the chat when a session starts in a wide enough terminal; otherwise run `/marketplace-dashboard:show-dashboard`. If the pane cannot be placed, the status line shows a `Dashboard: ...` summary and a pop-up message says why.
