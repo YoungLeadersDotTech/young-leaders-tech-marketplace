@@ -5,6 +5,36 @@ All notable changes to the marketplace-dashboard plugin will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.55.6] - 2026-12-13
+
+### Changed
+- The README's three diagrams are in plain words and were edited for text and flow. 0.55.5 added labels such as "trust boundary", "entry", "contract" and "panel registry" that a reader should not need to know; each box now says what happens, for example "Does the panel follow the Dashboard's rules?" and "Install the new version". The shared theme line stays.
+- Panel flow: five boxes, matching the intro (the box about mod-kit is gone, and the four built-in panels are named as four).
+- Mod-builder walk: the eleven steps sit in the same four groups as the step list under it, and step 2 is named for what it checks, the Mod check pane.
+- Validations: the four checks sit inside one box for the ship check, in the order of the table below, and the claim check shows what it compares.
+- Each diagram was drawn in a browser and looked at. The screens carry 0.55.6.
+- Instruction file: no impact.
+
+## [0.55.5] - 2026-12-13
+
+### Changed
+- The README's three diagrams are written to one mermaid standard: the same theme line on each, the entry point drawn as a rounded node, and the first diagram wraps the plugin that ships a panel in a trust boundary, with a label on the edge that says only plain data crosses and a note that a marketplace you have not trusted asks you once before its panel shows. Each diagram was drawn in a browser and looked at. The screens carry 0.55.5.
+- Instruction file: no impact.
+
+## [0.55.4] - 2026-12-13
+
+### Fixed
+- Review of the pull request that carries 0.55.3 (not released). The README's Config illustration drew a setting that does not exist ("Terminal for Open in terminal", with an iTerm choice) and put two settings under the wrong plugin. It now draws "Terminal for new tabs" (`auto`, `ghostty`, `terminal`) and "Type into other sessions" under marketplace-dashboard, and "Open Mod check at session start" under mod-kit, as the real Config panel lists them. The screens carry 0.55.4.
+- Tests: `validators/tests/test_readme_guide.py` now fails when the Config illustration draws a setting that `hooks/settings.ts` does not list under that plugin.
+- Instruction file: no impact.
+
+## [0.55.3] - 2026-12-13
+
+### Changed
+- README: the Dashboard README is now the guide. It opens with how the mods fit together (a diagram and four design commitments), then an install table that runs in order (the Dashboard, `mod-kit`, `terminal-setup-macos`) and takes more plugins as they join the toolchain. It also carries the `mod-builder` walk (steps 0 to 10, with a diagram), the validations (the mod validator, `claude plugin validate`, `claude plugin test`, `tsc`, the ship check and the claim check, with a diagram), two illustrated screens and a 54-column screen. The reference sections are unchanged.
+- `docs/screenshots/` holds the three illustrations (made-up names, not captures) and `scripts/make_screenshots.py` redraws them.
+- Tests: the README's section order, install table, links, images and diagrams are checked (`validators/tests/test_readme_guide.py`).
+
 ## [0.55.2] - 2026-12-12
 
 ### Fixed

@@ -19,6 +19,7 @@ The host mod for the Dashboard pane. It lists Session control, Decision, Next st
 - `hooks/nav.ts`, `hooks/order-settings.ts`, `hooks/activity.ts`, `hooks/list-cap.ts`, `hooks/view-limits.ts`, `hooks/tree-contract.ts` and `hooks/design.ts` are plain logic with tests of the same name.
 - `hooks/theme.ts`, `hooks/pane-shell.ts`, `hooks/copy.ts`, `hooks/layout.ts` and `hooks/tree-list.ts` are copies of `mod-kit`'s catalogue modules, held byte-identical by a pytest.
 - `types/index.d.ts` is the `$.state` contract; the tsconfig `types` list must name `mod-kit`, or `tsc` cannot see `$.modKit`.
+- `docs/screenshots/` holds the README's three illustrations (made-up names, never captures of a real screen) and `scripts/make_screenshots.py <out dir>` redraws them. When the pane's layout or wording changes, redraw them in the same change and look at the render. The README is the plugin's guide (story, install table, the mod-builder walk, the validations, then the reference); `test_readme_guide.py` holds its section order, links and images, and `test_docs_match_pane.py` holds what it says about the pane.
 
 ## Checking a change
 
