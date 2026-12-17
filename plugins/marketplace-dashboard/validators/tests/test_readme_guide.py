@@ -37,18 +37,19 @@ def test_the_toolchain_table_names_the_dashboard_and_mod_kit_installs():
 def test_every_relative_link_and_image_in_the_readme_resolves():
     for target in re.findall(r"\]\((\.{1,2}/[^)#\s]+)", README):
         assert (PLUGIN / target).exists(), f"README links to {target}, which is not in the plugin"
-    for shot in ("dashboard-feed.svg", "config.svg", "dashboard-narrow.svg"):
+    for shot in ("config.svg", "dashboard-narrow.svg"):
         assert f"./docs/screenshots/{shot}" in README, shot
+    assert "https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/session-control.png" in README
 
 STATES = ("message-a-session.svg", "reload-all-confirm.svg", "reload-all-result.svg", "next-steps.svg", "not-shown.svg")
 
 def test_the_readme_shows_messaging_reload_all_next_steps_and_not_shown_each_under_its_own_section():
-    """Redrawn with made-up names from the states people asked to see (2026-12-13): each sits in the section that describes it."""
+    """Each state people asked to see (2026-12-13) sits in the section that describes it. Since 0.55.19 the Message, Reload all result and Next steps pictures are real screenshots on the tools page; their illustrations are still drawn and still checked against the pane below."""
     sections = {h: README.split(f"\n{h}\n", 1)[1].split("\n## ", 1)[0] for h in ("## Message a session", "## Reload another session's plugins", "## Next steps")}
-    assert "./docs/screenshots/message-a-session.svg" in sections["## Message a session"]
+    assert "https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/message-a-session.png" in sections["## Message a session"]
     reload_section = sections["## Reload another session's plugins"]
-    assert "./docs/screenshots/reload-all-confirm.svg" in reload_section and "./docs/screenshots/reload-all-result.svg" in reload_section
-    assert "./docs/screenshots/next-steps.svg" in sections["## Next steps"]
+    assert "./docs/screenshots/reload-all-confirm.svg" in reload_section and "https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/reload-all.png" in reload_section
+    assert "https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/next-steps.png" in sections["## Next steps"]
     assert "./docs/screenshots/not-shown.svg" in README
     for shot in STATES:
         assert (PLUGIN / "docs" / "screenshots" / shot).exists(), shot
