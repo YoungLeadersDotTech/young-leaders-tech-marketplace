@@ -20,7 +20,7 @@
 <text x="20.0" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">● </text>
 <text x="36.8" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">The Dashboard update is installed. Run /reload-plugins and the pane picks it up.</text>
 <text x="20.0" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  - </text>
-<text x="53.6" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Dashboard 0.55.16:</text>
+<text x="53.6" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Dashboard 0.55.18:</text>
 <text x="204.8" y="164" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> installed. Session control, Next steps and Config are built in.</text>
 <text x="20.0" y="183" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  - </text>
 <text x="53.6" y="183" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">mod-kit 1.19.1:</text>
@@ -34,18 +34,18 @@
 <text x="20.0" y="297" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">    - The DIY build panel has not been reloaded since you installed it.</text>
 <text x="20.0" y="335" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  Want me to reload plugins now?</text>
 <text x="20.0" y="373" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">✱ Worked for 4m 12s · done 21:49</text>
-<text x="20.0" y="411" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">12 tasks (9 done, 1 in progress, 2 open)</text>
+<text x="20.0" y="411" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">12 tasks (8 done, 2 in progress, 2 open)</text>
 <text x="20.0" y="430" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
 <text x="36.8" y="430" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Update the Dashboard</text>
 <text x="20.0" y="449" fill="#ffb86c" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">■ </text>
 <text x="36.8" y="449" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Reload plugins</text>
 <text x="20.0" y="468" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
-<text x="36.8" y="468" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Tick the planner marketplace  › blocked by #3</text>
+<text x="36.8" y="468" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Tick the planner marketplace  › blocked by #10</text>
 <text x="20.0" y="487" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">□ </text>
-<text x="36.8" y="487" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Re-check the inbox panel  › blocked by #4</text>
+<text x="36.8" y="487" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Re-check the inbox panel  › blocked by #11</text>
 <text x="20.0" y="506" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">  … +8 completed</text>
 <text x="851.6" y="126" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">Marketplace Dashboard </text>
-<text x="1036.4" y="126" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0.55.16</text>
+<text x="1036.4" y="126" fill="#8a8fa8" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">0.55.18</text>
 <text x="851.6" y="145" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Refresh (f) ]</text>
 <text x="977.6" y="145" fill="#e6e6ee" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve"> </text>
 <text x="986.0" y="145" fill="#8be9fd" font-family="Menlo,Consolas,monospace" font-size="14" xml:space="preserve">[ Reload plugins (u) ]</text>

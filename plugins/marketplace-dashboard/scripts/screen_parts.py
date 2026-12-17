@@ -2,7 +2,7 @@
 Used by make_screenshots.py and screen_panes.py. Every name here is made up."""
 import textwrap
 
-VERSION = "0.55.16"
+VERSION = "0.55.18"
 BG, FG, DIM, ACC, OK, WARN, ORG, PINK = "#1e1f29", "#e6e6ee", "#8a8fa8", "#8be9fd", "#50fa7b", "#f1c40f", "#ffb86c", "#ff79c6"
 FEED_W = 80
 

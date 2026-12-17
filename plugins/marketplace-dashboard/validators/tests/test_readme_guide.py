@@ -116,6 +116,48 @@ def test_not_shown_is_drawn_as_a_plain_muted_heading_with_its_button_never_a_rul
     svg = (PLUGIN / "docs" / "screenshots" / "not-shown.svg").read_text(encoding="utf-8")
     assert re.search(r'fill="#8a8fa8"[^>]*>Not shown \(4\) </text>', svg), "the Not shown heading should be drawn in the muted colour"
 
+def _drawn_text(svg: str) -> list[tuple[str, str]]:
+    """Every <text> in an illustration as (fill, text), in drawing order."""
+    return [(fill, html.unescape(body)) for fill, body in re.findall(r'<text [^>]*fill="(#[0-9a-f]{6})"[^>]*>([^<]*)</text>', svg)]
+
+def test_every_illustration_task_list_adds_up_and_each_blocker_names_the_row_before_it():
+    """The numbers an illustration draws must agree. The chat drew `12 tasks (9 done, 1 in progress, 2 open)` over a list of 8 done, 2 in progress and
+    2 open, and two blockers (#3, #4) that named no row drawn. Each screen's header must equal the rows under it, and the first row drawn is
+    task DONE + 1, so an open row waits on the row above it."""
+    for svg_path in sorted((PLUGIN / "docs" / "screenshots").glob("*.svg")):
+        drawn = _drawn_text(svg_path.read_text(encoding="utf-8"))
+        texts = [t for _, t in drawn]
+        head = next((i for i, t in enumerate(texts) if re.fullmatch(r"\d+ tasks \(\d+ done, \d+ in progress, \d+ open\)", t)), None)
+        assert head is not None, f"{svg_path.name}: no task header is drawn in the chat"
+        total, done, busy, idle = map(int, re.findall(r"\d+", texts[head]))
+        folded = next((i for i, t in enumerate(texts) if i > head and re.fullmatch(r"\s*… \+\d+ completed", t)), None)
+        assert folded is not None, f"{svg_path.name}: no '+N completed' line is drawn under the task header"
+        assert int(re.search(r"\d+", texts[folded]).group()) == done, f"{svg_path.name}: the header's done count and the '+N completed' line disagree"
+        block = texts[head:folded]
+        titles = [block[i + 1] for i, t in enumerate(block) if t in ("■ ", "□ ")]  # the text after each mark is that row's title
+        assert block.count("■ ") == busy, f"{svg_path.name}: in-progress rows do not match the header"
+        assert block.count("□ ") == idle, f"{svg_path.name}: open rows do not match the header"
+        assert total == done + busy + idle, f"{svg_path.name}: the total is not done + in progress + open"
+        for place, title in enumerate(titles, start=done + 1):
+            blocked = re.search(r"› blocked by #(\d+)", title)
+            if blocked:
+                assert int(blocked.group(1)) == place - 1, f"{svg_path.name}: row #{place} says blocked by #{blocked.group(1)}, the row before it is #{place - 1}"
+
+def test_the_drawn_task_list_is_the_one_the_generator_holds():
+    """The generator's DONE and TASKS are the source of the chat's task list. A change there that is not redrawn (or an SVG edited by hand) must
+    fail, or the drawings and the script drift apart until the next redraw silently changes all eight."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("make_screenshots_under_test", PLUGIN / "scripts" / "make_screenshots.py")
+    generator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(generator)
+    for svg_path in sorted((PLUGIN / "docs" / "screenshots").glob("*.svg")):
+        texts = [t for _, t in _drawn_text(svg_path.read_text(encoding="utf-8"))]
+        assert generator.TASK_HEAD in texts, f"{svg_path.name}: the task header is not '{generator.TASK_HEAD}'; redraw the screens with scripts/make_screenshots.py"
+        assert "… +%d completed" % generator.DONE in [t.strip() for t in texts], f"{svg_path.name}: the completed line does not say +{generator.DONE}; redraw the screens"
+        for _, title in generator.TASKS:
+            assert any(t.startswith(title) for t in texts), f"{svg_path.name}: the task '{title}' is not drawn; redraw the screens"
+
 def test_the_screens_are_marked_as_illustrations_and_the_readme_has_no_em_dash():
     assert "illustration" in README.lower()
     assert chr(0x2014) not in README

@@ -1,8 +1,8 @@
-# marketplace-dashboard (v0.55.16)
+# marketplace-dashboard (v0.55.18)
 
 One pane beside the chat where any installed plugin's panel appears, checked against the mod panel contract. Its built-in panels are Session control, Decision, Next steps and Config; every other panel is a guest's, drawn from the plain data a plugin sends.
 
-**Status: 0.55.16.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
+**Status: 0.55.18.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
 
 ## How the mods fit together
 
