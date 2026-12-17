@@ -5,6 +5,20 @@ All notable changes to the marketplace-dashboard plugin will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.55.18] - 2026-12-16
+
+### Fixed
+- Fixes from the code review of 0.55.17, all in the generator and its tests, none in the pane. A new test holds the drawn screens to the generator's own list of tasks, so a change to `DONE` or `TASKS` that is not redrawn fails and says which screen to redraw. The generator now refuses a list with an open row ahead of an in-progress one, because an open row waits on the row above it. The task-list test says which screen is missing its header instead of stopping with a bare error. The screens carry 0.55.18.
+- README: checked section by section against the pane, and nothing had drifted; only the version lines change.
+- Instruction file: AGENTS.md says the drawings are checked against the generator's list and that in-progress rows stay ahead of open ones.
+
+## [0.55.17] - 2026-12-16
+
+### Fixed
+- The README's eight illustrations drew a task list that disagreed with itself: the chat's header said "12 tasks (9 done, 1 in progress, 2 open)" over a list of eight completed, two in progress and two open, and the two open rows said "blocked by #3" and "blocked by #4", which named no row drawn. The header now reads "12 tasks (8 done, 2 in progress, 2 open)" and the open rows wait on #10 and #11, the rows above them. The generator now works the header, the "+8 completed" line and each blocker out from one list of rows, so they cannot drift apart again, and a new test (`test_every_illustration_task_list_adds_up_and_each_blocker_names_the_row_before_it`) holds all eight screens to it. Nothing about the pane changes; only the drawings and the generator. The screens carry 0.55.17.
+- README: checked section by section against the pane, and nothing had drifted; only the version lines change.
+- Instruction file: AGENTS.md says the task list in the chat is drawn from one list of rows.
+
 ## [0.55.16] - 2026-12-13
 
 ### Fixed

@@ -19,6 +19,19 @@ CW, LH = 8.4, 19
 CHAT_W = 96
 MIN_ROWS = 38
 
+# The chat's task list. The header, the "+N completed" line and each blocker are worked out from these rows, so they cannot disagree
+# (the drawing once said "9 done, 1 in progress, 2 open" over eight completed, two in progress and two open). Task numbers run on from
+# the completed ones: with DONE completed, the first row drawn is task DONE + 1 and an open row waits on the row above it.
+DONE = 8
+TASKS = [("■", "Update the Dashboard"), ("■", "Reload plugins"), ("□", "Tick the planner marketplace"), ("□", "Re-check the inbox panel")]
+assert [m for m, _ in TASKS] == sorted((m for m, _ in TASKS), key=lambda m: m != "■"), "in-progress rows come before open rows"
+TASK_ROWS = [
+    L((m + " ", ORG if m == "■" else FG), (t if m == "■" else t + "  › blocked by #" + str(DONE + i), FG if m == "■" else DIM))
+    for i, (m, t) in enumerate(TASKS)
+]
+TASK_HEAD = "%d tasks (%d done, %d in progress, %d open)" % (
+    DONE + len(TASKS), DONE, sum(m == "■" for m, _ in TASKS), sum(m == "□" for m, _ in TASKS))
+
 CHAT = [
     L(("● ", FG), "The Dashboard update is installed. Run /reload-plugins and the pane picks it up."),
     L(),
@@ -35,12 +48,9 @@ CHAT = [
     L(),
     L(("✱ Worked for 4m 12s · done 21:49", DIM)),
     L(),
-    L(("12 tasks (9 done, 1 in progress, 2 open)", DIM)),
-    L(("■ ", ORG), ("Update the Dashboard", FG)),
-    L(("■ ", ORG), ("Reload plugins", FG)),
-    L(("□ ", FG), ("Tick the planner marketplace  › blocked by #3", DIM)),
-    L(("□ ", FG), ("Re-check the inbox panel  › blocked by #4", DIM)),
-    L(("  … +8 completed", DIM)),
+    L((TASK_HEAD, DIM)),
+    *TASK_ROWS,
+    L(("  … +%d completed" % DONE, DIM)),
 ]
 
 TABS = ["home", "diy-shed", "garden", "mod-builder", "dashboard", "inbox", "planner", "talk-coach", "readme", "terminal"]
