@@ -5,6 +5,20 @@ All notable changes to the marketplace-dashboard plugin will be documented in th
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.55.20] - 2026-12-17
+
+### Changed
+
+- AGENTS.md: says which README pictures are real screenshots and where they live, what to do when the pane changes those views, and that a real screenshot is published only once every name is replaced.
+- README: the Message a session alt text describes what the screenshot shows (the prompt box filled with the message command and the notice to press Enter).
+
+## [0.55.19] - 2026-12-17
+
+### Changed
+
+- README: the Session control, Message a session, Reload all and Next steps pictures are now real full-window screenshots, served from the Dashboard's tools page on tools.youngleaders.tech (a public mod plugin carries no binary files, so MOD-PUBLIC-002 can read every file it ships), with session names, folders and the chat swapped for made-up ones, in place of the drawn illustrations. Config, Not shown, the Reload all check and the narrow view stay illustrations, and the note under the first pictures says which is which. The README guide test now looks for those links.
+- Instruction file: AGENTS.md is brought up to date in 0.55.20.
+
 ## [0.55.18] - 2026-12-16
 
 ### Fixed

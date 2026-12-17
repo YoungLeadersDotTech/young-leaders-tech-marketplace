@@ -1,8 +1,8 @@
-# marketplace-dashboard (v0.55.18)
+# marketplace-dashboard (v0.55.20)
 
 One pane beside the chat where any installed plugin's panel appears, checked against the mod panel contract. Its built-in panels are Session control, Decision, Next steps and Config; every other panel is a guest's, drawn from the plain data a plugin sends.
 
-**Status: 0.55.18.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
+**Status: 0.55.20.** Built and in use. Panel contract 8 lets a guest's tree node show its count as a link that opens its view under the tree, carry small pull request links (`#71 ↗`) and offer an Open in terminal button. **Show panels from these marketplaces** (Config) hides every panel of a marketplace you untick. Plugins add their own panels as ordinary guest panels and may declare settings in `panel.json` (panel contract 6; none is free text). This Dashboard's, mod-kit's and those guests' settings live in the Dashboard's own file, so Claude Code's `/config` page does not list them. CHANGELOG.md says what changed in each version; AGENTS.md says why.
 
 ## How the mods fit together
 
@@ -71,7 +71,7 @@ More plugins are added to this table as they join the toolchain.
 
 Layout follows mod-kit's pane design pattern, with headings at the left edge, content two columns in, detail four in, and a long line wrapping at a space and never past the pane.
 
-![The Dashboard beside a chat, one panel at a time: Session control with its sessions](./docs/screenshots/dashboard-feed.svg)
+![The Dashboard beside a chat, showing Session control: one row per open session, and one waiting on you with the plugins updated since it loaded](https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/session-control.png)
 
 Config is where every mod's settings live, and every one is a tick or a pick:
 
@@ -81,7 +81,7 @@ Panels the Dashboard holds back are listed under **Not shown** with the reason, 
 
 ![The Not shown list open, with a panel that needs a newer Dashboard, two unticked marketplaces and a panel you hid](./docs/screenshots/not-shown.svg)
 
-*Illustrations with made-up session and project names, redrawn for each release by `scripts/make_screenshots.py`. The layout and wording follow the real pane.*
+*The Session control, Message, Reload all and Next steps pictures are real screenshots, with session names, folders and the chat swapped for made-up ones. Config, Not shown, the Reload all check and the narrow view are illustrations with made-up names, redrawn for each release by `scripts/make_screenshots.py`; their layout and wording follow the real pane.*
 
 ## Session control
 
@@ -127,7 +127,7 @@ Most of what the Dashboard does is reading. This is everything it writes, sends 
 
 Press a session in Session control, then **Message**. The prompt box is filled with `/message-session sid:<first 8> `; type the message after it and press Enter. A draft already in the prompt box is never replaced.
 
-![A session pressed in Session control, with the prompt box filled with the message command](./docs/screenshots/message-a-session.svg)
+![A session pressed in Session control, with the prompt box filled with the message command and a notice to type the message and press Enter](https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/message-a-session.png)
 
 - The message is sent in the background with Claude Code's own session-to-session messaging, to a live session on this machine only. It never goes to this session, and a message over 4,000 characters is not sent.
 - The other session reads it at its next step. A session in a different permission mode holds it until its person accepts it, so a sent message is not yet a read one.
@@ -153,7 +153,7 @@ Typing into another session is off by default. With it off, **Reload plugins** c
 
 When it has typed, each session has a line saying what came of it:
 
-![Reload all finished: 5 reloaded, 3 skipped, one line for each session](./docs/screenshots/reload-all-result.svg)
+![Reload all finished: 12 reloaded, 3 skipped, one line for each session](https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/reload-all.png)
 
 A session is skipped when its box holds real typing, a question or permission box is open, a working line is on screen, it is not idle, it is a background session, or it runs in an app this cannot drive. The checks cannot be perfect, because Claude Code can change how it draws its prompt box, and a session can change between the last read and the keys.
 
@@ -205,7 +205,7 @@ The panel shows the question and its options first, then the text under a `Conte
 
 A built-in panel with one summary line, "N of M steps ready; K not installed. Copy a command, then paste it in the chat." The steps are not built into the Dashboard. It reads `.claude-plugin/next-steps.json` beside the manifest of the marketplace it was installed from (found in Claude Code's own record of where each marketplace is kept) and of each marketplace you tick under **Marketplaces to read and trust** (`marketplaces`), leaving out any you untick under **Show panels from these marketplaces** (the install marketplace too). With every one of them unticked it says so, and with an unreadable settings file it is held back and says that. A step is drawn once, from the first marketplace to name it, and its install command names that marketplace. The open-PR check is for the first marketplace with a file, normally the install marketplace. Each step names the skill it runs and the plugin that holds it.
 
-![Next steps with eight of nine steps ready and one not installed, each with a Copy button](./docs/screenshots/next-steps.svg)
+![Next steps with eight of nine steps ready and one not installed, each with a Copy button](https://tools.youngleaders.tech/prototypes/session-plugin-dashboard-mod/next-steps.png)
 
 Each step is one row holding its title and the command that does it, with one **Copy** button beside it. A step that is ready shows a `✓` and its skill command, so you can see which are ready; a step whose plugin is not installed shows the install command for that marketplace. Nothing is drawn twice and no command sits in a block of its own. A step to open the Dashboard itself is never drawn, since the panel is only seen inside it. Steps sit under `Everyday tools`, `Discovery and PM` and `Authors: tools for building plugins`, with a blank line above each, and every title starts in one column whatever its group. When the title and command do not fit on one line, **Copy** stays on the title's line and the command sits muted under it, one step in, cut with an ellipsis when it is wider than the pane (Copy still copies all of it).
 
