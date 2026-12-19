@@ -1,6 +1,6 @@
 # terminal-setup-macos
 
-Current version: `1.5.4`
+Current version: `1.5.5`
 
 Idempotent installer for a kitted macOS terminal: Ghostty, Oh My Zsh, Powerlevel10k,
 Glow, MesloLGS Nerd Font, plus an optional markdown-preview kit (MacDown 3000, grip,
@@ -115,6 +115,12 @@ Both aliases use the OSC 8 formatter at
 iTerm2, WezTerm, and VS Code's integrated terminal. A link whose display text wraps across a
 terminal line break stays grouped as one link via an `id=` parameter on the OSC 8 sequence.
 They fall back to plain text in unsupported terminals or when `FORCE_HYPERLINK` is not set.
+
+The aliases pass the file path to `node` as an argument, never inside the JavaScript text,
+so a filename with a quote in it cannot run code. Installs before 1.5.5 wrote versions that
+put the path inside the `node -e` string: a crafted filename could run JavaScript when you
+ran `mdls` or `o` on it. Re-run `/terminal-setup-install` and pick the Clickable file paths
+extra, or replace the two functions in `~/.zshrc` with the ones in the skill.
 
 **Removed in 1.5.4:** the Bash hook that rewrote bare filenames in Claude Code tool output
 as OSC 8 links. Bare-filename links stopped opening reliably, Ghostty already links full

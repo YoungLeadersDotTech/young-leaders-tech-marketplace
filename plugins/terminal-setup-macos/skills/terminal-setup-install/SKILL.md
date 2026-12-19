@@ -2,7 +2,7 @@
 name: terminal-setup-install
 description: Idempotent macOS terminal installer for Ghostty, Oh My Zsh, Powerlevel10k, Glow, MesloLGS Nerd Font, plus optional markdown preview and clickable-path extras.
 allowed-tools: [Bash, Read, Write, Edit, AskUserQuestion, TaskCreate, TaskUpdate, TaskGet, TaskList]
-version: 1.5.4
+version: 1.5.5
 category: Setup
 tags: [terminal, macos, ghostty, ohmyzsh, powerlevel10k, glow, markdown, tmux]
 last-updated: 2026-12-19
@@ -420,7 +420,7 @@ mdls() {
     return 1
   fi
   for f in "$dir"/*.md(N); do
-    node -e "console.log(require('$util').formatClickablePathSafe('$(realpath "$f")'));"
+    node -e 'console.log(require(process.argv[1]).formatClickablePathSafe(process.argv[2]));' "$util" "$(realpath "$f")"
   done
 }
 
@@ -429,13 +429,18 @@ o() {
   local util="$HOME/.claude/global-utils/clickable-paths/format-clickable-path.js"
   local abs="$(realpath "$1" 2>/dev/null || echo "$1")"
   if [[ -f "$util" ]]; then
-    node -e "console.log(require('$util').formatClickablePathSafe('$abs'));"
+    node -e 'console.log(require(process.argv[1]).formatClickablePathSafe(process.argv[2]));' "$util" "$abs"
   else
     echo "$abs"
   fi
   open "$abs"
 }
 ```
+
+Both functions hand the file path and the formatter path to `node` as arguments
+(`process.argv`), never inside the JavaScript text, so a filename containing a quote
+cannot run code. If an older install put the earlier versions in `~/.zshrc` (they wrote
+`formatClickablePathSafe('$abs')` inside the `node -e` string), replace them with these.
 
 Usage after install:
 

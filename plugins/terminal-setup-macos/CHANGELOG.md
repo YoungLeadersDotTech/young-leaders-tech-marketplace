@@ -2,6 +2,11 @@
 
 All notable changes to `terminal-setup-macos` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.5] - 2026-12-19
+
+### Fixed
+- **`mdls` and `o` could run JavaScript from a filename.** Both shell functions built their `node -e` script by pasting the file path inside a quoted JavaScript string, so a filename containing `'` could close the string and run any code (for example one that ends the call and runs `child_process.execSync`). They now pass the formatter path and the file path to `node` as arguments and read them from `process.argv`, so no path is ever part of the script. Existing installs: replace the two functions in `~/.zshrc` with the ones in the skill, or re-run the installer and pick the Clickable file paths extra.
+
 ## [1.5.4] - 2026-12-19
 
 ### Removed
