@@ -1,6 +1,6 @@
 # terminal-setup-macos
 
-Current version: `1.5.3`
+Current version: `1.5.4`
 
 Idempotent installer for a kitted macOS terminal: Ghostty, Oh My Zsh, Powerlevel10k,
 Glow, MesloLGS Nerd Font, plus an optional markdown-preview kit (MacDown 3000, grip,
@@ -55,17 +55,14 @@ Then run the installer slash command:
    changed externally - the original MacDown requires close+reopen), registers it
    as the default `.md` handler using bundle ID `app.macdown.macdown3000`, adds
    `preview`, `mdwatch`, `mdls`, and `o` aliases.
-7. **The Claude Code PostToolUse hook is always on** - it ships in the plugin's own
-   `hooks/hooks.json` (not a file the skill copies anywhere), so it's registered
-   automatically the moment `terminal-setup-macos` is enabled and deregistered
-   automatically if you disable the plugin. It scans every Bash tool result for bare
-   filenames and rewrites them as OSC 8 links with the short name as display text -
-   no manual `mdls` needed, and not gated on picking the Clickable file paths extra
-   below (that extra adds the manual `mdls`/`o` aliases instead).
-8. **Asks about optional Ghostty config tweaks** via a second multi-select picker
+7. **Asks about optional Ghostty config tweaks** via a second multi-select picker
    (Issue fixes / Appearance / Behaviour / Performance) - see "Ghostty config tweaks"
    below.
-9. **Runs sanity tests** on the new shell config before declaring victory.
+8. **Runs sanity tests** on the new shell config before declaring victory.
+
+The plugin adds no Claude Code hooks. Up to 1.5.3 it shipped a Bash hook that rewrote
+bare filenames in tool output as links; 1.5.4 removed it (see "Clickable file paths"
+below).
 
 ## Optional extras - what each one installs
 
@@ -74,7 +71,7 @@ Then run the installer slash command:
 | MacDown 3000 + .md handler | Native split-view markdown editor that auto-refreshes on external file edits; registered as default `.md` opener |
 | grip - live browser preview | `preview` alias -> GitHub-flavoured localhost:6419 preview that reloads on save |
 | mdwatch - live terminal re-render | `mdwatch` alias -> `entr` + `glow -p` re-renders the terminal preview on every save |
-| Clickable file paths | OSC 8 hyperlinks in Ghostty and other modern terminals; `mdls` and `o` shell aliases for manual use. (The automatic Claude Code hook that linkifies bare filenames in Bash tool output is not part of this extra - it's always on while the plugin is enabled.) |
+| Clickable file paths | `mdls` and `o` shell aliases that print OSC 8 hyperlinks to files in Ghostty and other modern terminals |
 
 ## Ghostty config tweaks - opt-in
 
@@ -98,21 +95,13 @@ a Ghostty config fix), and the full-screen/mouse-click regression from a nightly
 (ruled out within a timebox, no confirmed root cause). See the SKILL.md "Known limitations"
 section for details and the best-guess workaround for the latter.
 
-## Clickable file paths - two modes
+## Clickable file paths
 
-**Automatic (Claude Code hook):** ships in the plugin's `hooks/hooks.json`, registered
-automatically whenever `terminal-setup-macos` is enabled - no install step, no picking
-the Clickable file paths extra, nothing to copy or patch into your global
-`~/.claude/settings.json`. Every Bash tool result in Claude Code is scanned for bare
-filenames with known extensions (`.md`, `.yaml`, `.py`, `.ts`, etc.). Each one is
-resolved to an absolute path and rewritten as an OSC 8 hyperlink with the short
-filename as display text. A bare `btt-ai-ways-of-working-faq.md` in output becomes a
-short, clickable link - no full path printed. A link whose display text wraps across a
-terminal line break stays grouped as one logical link via an `id=` parameter set on
-the OSC 8 escape sequence. Disabling the plugin removes the hook along with it - there
-is nothing left behind in `~/.claude/hooks/` or `~/.claude/settings.json`.
+Ghostty 1.1 and later makes web links and full file paths in terminal output
+Cmd-clickable on its own, with no setup. Bare filenames (a name with no folder) are
+left as plain text.
 
-**Manual (shell aliases):** Outside of Claude Code, use:
+The Clickable file paths extra adds two shell aliases:
 - `mdls [dir]` - list `.md` files in a directory as clickable terminal links
 - `o <file>` - print a clickable link and open the file
 
@@ -121,10 +110,19 @@ them from inside a Claude Code session needs a leading `!` (e.g. `!mdls docs/`) 
 text is sent to Claude as a chat message instead of running as a shell command. `p10k configure`
 and any other interactive wizard should always be run in a raw terminal, never through `!`.
 
-Both modes use the same OSC 8 formatter at
+Both aliases use the OSC 8 formatter at
 `~/.claude/global-utils/clickable-paths/format-clickable-path.js` and work in Ghostty,
-iTerm2, WezTerm, and VS Code's integrated terminal. They gracefully degrade to plain
-text in unsupported terminals or when `FORCE_HYPERLINK` is not set.
+iTerm2, WezTerm, and VS Code's integrated terminal. A link whose display text wraps across a
+terminal line break stays grouped as one link via an `id=` parameter on the OSC 8 sequence.
+They fall back to plain text in unsupported terminals or when `FORCE_HYPERLINK` is not set.
+
+**Removed in 1.5.4:** the Bash hook that rewrote bare filenames in Claude Code tool output
+as OSC 8 links. Bare-filename links stopped opening reliably, Ghostty already links full
+paths itself, the escape codes it left in tool output confused reviewers reading that
+output, and it could walk folders on every Bash command. Updating the plugin removes it.
+If you installed a version before 1.4.1, that version copied `post-bash-filename-links.py`
+into `~/.claude/hooks/` and added a PostToolUse entry for it to `~/.claude/settings.json`;
+you can delete both.
 
 ## Known gotchas the skill handles for you
 
@@ -154,9 +152,7 @@ text in unsupported terminals or when `FORCE_HYPERLINK` is not set.
 If something goes wrong, your original `~/.zshrc` is at `~/.zshrc.pre-oh-my-zsh`.
 Restore with `mv ~/.zshrc.pre-oh-my-zsh ~/.zshrc && rm -rf ~/.oh-my-zsh`.
 
-If filenames aren't linking, first confirm `terminal-setup-macos` is enabled - the hook
-is declared in its `hooks/hooks.json` and only active while the plugin is. If it's
-enabled and links still aren't appearing, check that
+If `mdls` or `o` print plain paths instead of links, check that
 `~/.claude/global-utils/clickable-paths/format-clickable-path.js` exists (installed by
 picking the Clickable file paths extra); re-run `/terminal-setup-install` to repair it.
 
