@@ -2,6 +2,15 @@
 
 All notable changes to `terminal-setup-macos` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.4] - 2026-12-19
+
+### Removed
+- **The Bash PostToolUse hook that turned bare filenames into links.** `hooks/hooks.json` and `scripts/post-bash-filename-links.py` are gone, so the plugin now adds no Claude Code hooks. The hook rewrote bare filenames in Bash tool output as OSC 8 links, but those links no longer opened reliably (only full links did), Ghostty 1.1 and later already makes web links and full file paths clickable on its own, the escape codes it left in tool output led to false review findings, and it could walk folders on every Bash command. Updating the plugin removes the hook; nothing else is needed. Installs from before 1.4.1 copied the script into `~/.claude/hooks/` and added a PostToolUse entry to `~/.claude/settings.json`; both can be deleted by hand.
+- **`blog-update-clickable-paths.md`**, a draft blog edit for 1.2.0 that described only the removed hook.
+
+### Changed
+- **The "Clickable file paths" extra** now describes only what it installs: the `format-clickable-path.js` formatter and the `mdls` and `o` aliases. The step that said the hook needed no install, and the comparison of the hook with the aliases, are removed from the skill and the README.
+
 ## [1.5.3] - 2026-11-23
 
 ### Removed

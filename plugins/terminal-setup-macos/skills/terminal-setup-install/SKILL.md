@@ -2,10 +2,10 @@
 name: terminal-setup-install
 description: Idempotent macOS terminal installer for Ghostty, Oh My Zsh, Powerlevel10k, Glow, MesloLGS Nerd Font, plus optional markdown preview and clickable-path extras.
 allowed-tools: [Bash, Read, Write, Edit, AskUserQuestion, TaskCreate, TaskUpdate, TaskGet, TaskList]
-version: 1.5.2
+version: 1.5.4
 category: Setup
 tags: [terminal, macos, ghostty, ohmyzsh, powerlevel10k, glow, markdown, tmux]
-last-updated: 2026-11-21
+last-updated: 2026-12-19
 ---
 
 # terminal-setup-install
@@ -255,7 +255,7 @@ Use this exact AskUserQuestion (multi-select):
   1. **MacDown 3000 + .md handler** - Native macOS split-view markdown editor (notarised fork of MacDown that auto-refreshes when the file is changed externally). After install, double-clicking any .md in Finder opens it. Screenshots and details: `https://www.youngleaders.tech/i/196949342/macdown-3000`
   2. **grip - live browser preview** - Serves a GitHub-flavoured preview at localhost:6419 and auto-reloads on save. Screenshots and details: `https://www.youngleaders.tech/i/196949342/grip`
   3. **mdwatch - live terminal re-render** - Pairs entr with glow -p so the terminal preview re-renders the moment you save. Screenshots and details: `https://www.youngleaders.tech/i/196949342/mdwatch`
-  4. **Clickable file paths (mdls + o)** - manual `mdls`/`o` zsh aliases for Cmd-clickable OSC 8 links. The automatic version (every bare filename in Bash output becomes clickable, no alias needed) is not part of this choice - it ships as the plugin's own hook and is always on while `terminal-setup-macos` is enabled. Screenshots and details: `https://www.youngleaders.tech/i/196949342/clickable-paths`
+  4. **Clickable file paths (mdls + o)** - manual `mdls`/`o` zsh aliases that print Cmd-clickable OSC 8 links to files. Screenshots and details: `https://www.youngleaders.tech/i/196949342/clickable-paths`
 
 
 ### Step 10 - Per-extra installs
@@ -401,16 +401,13 @@ cp "$SKILL_DIR/../../scripts/global-utils/format-clickable-path.js" \
 
 If the script location can't be determined, fall back to checking whether `~/.claude/global-utils/clickable-paths/format-clickable-path.js` already exists. If absent in both cases, warn the user and offer to skip.
 
-**Step B - none needed.** The Bash PostToolUse hook that makes bare filenames clickable is declared
-in the plugin's own `hooks/hooks.json` (`${CLAUDE_PLUGIN_ROOT}/scripts/post-bash-filename-links.py`)
-and is registered automatically whenever `terminal-setup-macos` is enabled - it applies to every
-user of the plugin, not only users who pick this extra, and it deregisters cleanly if the plugin is
-disabled. There is nothing to copy into `~/.claude/hooks/` or patch into `~/.claude/settings.json`.
-(ghostty-terminal-improvements--2026-08-28, T-15: a prior version of this skill copied the hook
-script to `~/.claude/hooks/` and hand-patched the user's global `settings.json` - if the plugin was
-then disabled, the copied script and the settings.json entry both stayed behind and kept running.)
+This extra installs no Claude Code hook and does not touch `~/.claude/hooks/` or
+`~/.claude/settings.json`. Ghostty 1.1 and later already makes web links and full file paths in
+the terminal clickable on its own, so bare filenames in Claude Code output are left as plain text.
+If an install from before 1.4.1 copied `post-bash-filename-links.py` into `~/.claude/hooks/` and
+added a PostToolUse entry for it to `~/.claude/settings.json`, tell the user they can delete both.
 
-**Step C - Add zsh aliases for manual use:**
+**Step B - Add zsh aliases for manual use:**
 
 Append to `~/.zshrc`:
 
@@ -446,10 +443,6 @@ Usage after install:
 Raw terminal:  mdls docs/workflows/       Claude Code:  !mdls docs/workflows/
 Raw terminal:  o somefile.md              Claude Code:  !o somefile.md
 ```
-
-**How the two approaches differ:**
-- **Hook** (plugin-native, always on): every Bash tool call in Claude Code scans stdout for bare filenames and makes them clickable without any manual action. Not gated on this Step 9 choice at all - see "Step B - none needed" above.
-- **`mdls`/`o` aliases** (Step C, gated on this choice): manual - run `mdls docs/workflows/` or `o somefile.md` explicitly in a terminal
 
 ### Step 10b - Apply selected Ghostty config-tweak bundles
 
@@ -512,7 +505,7 @@ Tell the user:
 | `docker` plugin warns when docker not installed | Skill conditionally adds `docker` to plugins line |
 | New tabs don't reload Ghostty font | Skill instructs user to fully Cmd+Q and reopen |
 | Powerlevel10k wizard needs interactive input | Skill installs theme then hands off to user for `p10k configure` |
-| A clickable OSC 8 link's display text wraps across a terminal line break and loses grouping | `format-clickable-path.js` and `post-bash-filename-links.py` set an `id=` param on the OSC 8 link so wrapped text still resolves as one logical hyperlink (ghostty-terminal-improvements--2026-08-28, T-01/T-07) |
+| A clickable OSC 8 link's display text wraps across a terminal line break and loses grouping | `format-clickable-path.js` sets an `id=` param on the OSC 8 link so wrapped text still resolves as one logical hyperlink (ghostty-terminal-improvements--2026-08-28, T-01/T-07) |
 
 ## Known limitations (investigated, not fixable at config level)
 
