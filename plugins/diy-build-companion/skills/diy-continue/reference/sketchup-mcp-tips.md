@@ -93,6 +93,11 @@ since the last real save), then call `Sketchup.open_file(<tracked path>)` via `e
 the active document back. Confirmed working repeatedly. Do this proactively after every export,
 not reactively once a drift is noticed.
 
+Seen more than once: when a tab for the tracked file is still open in SketchUp, `open_file` can
+open a second tab on the same path and warn that the new one is "read only". Ask the builder to
+close the tab carrying the read-only warning, then prove the remaining one is editable with a
+throwaway test (create and erase one group) before making real edits.
+
 ## Camera / screenshot gotchas
 
 `Sketchup.active_model.active_view.camera` defaults to **parallel/orthographic projection**
@@ -205,13 +210,43 @@ x-axis scaling.
   `grep(Sketchup::Group)`-only leaf collector silently skips stray entourage components (e.g. an
   imported person-figure) that can sit invisibly overlapping real geometry.
 
+## Spans between two uprights run inner face to inner face
+
+A horizontal piece (a header or sill) that spans between two uprights must not use the uprights'
+centre lines as its end points. That buries it half a width into each upright, and because separate
+groups are not merged, the overlap renders as a jagged, notched joint. Work the span out from the
+uprights' inner faces (centre line plus or minus half the upright's width). The modelled piece then
+comes out shorter than a cut list that measures to the uprights' centre lines (by one upright
+width) or to their outer faces (by two). That is expected: buy to the cut-list length and trim to
+fit at the dry fit.
+
+## Checks beyond the collision check
+
+- **Coordinates match the drawings.** Read exact bounds (`g.bounds.min.x.to_mm.round`) on the
+  pieces in question instead of judging a screenshot. A gap that looks like a notch in a render can
+  be a real, tight clearance.
+- **Normals.** After creating boxes with a helper, check on one box that all six face normals point
+  away from the box's centre. Reversed normals are the second symptom of the `make_box`-style
+  pushpull bug under Known bugs.
+- **Duplicate groups.** Two groups with different `entityID` and identical bounds on every axis
+  usually mean one is a stale copy left by a rename or rebuild. Print the name and bounds of every
+  group that holds no child groups and flag the pairs.
+- **Garbage bounds.** A group whose bounds sit absurdly far from the model is usually left over
+  from a failed transform. In a render it reads as a stray diagonal line from some angles.
+- **Every design document, not one.** Where a build has both a cut list and an assembly plan, check
+  a height against both before modelling it. The assembly plan usually holds the exact heights and
+  the cut list paraphrases them (a stud's own length is not the opening's clear height). Check a
+  new opening's head and sill heights against every existing opening, not only against its own
+  drawing.
+
 ## Erase vs hide
 
 `group.visible = false` for real design content being superseded (preserves history) - reserve
 `.erase!` for (a) genuinely corrupted/junk stray geometry with no design meaning, and (b) content
 the builder explicitly and directly instructs to be permanently removed. Note WHY in a hidden
 group's name so a later blanket "enable everything" visibility toggle doesn't resurrect abandoned
-geometry unnoticed.
+geometry unnoticed. When a later redesign settles the question a hidden placeholder was waiting on,
+ask the builder whether to erase it: "still hidden" only makes sense while that question is open.
 
 ## Collision check pattern
 

@@ -5,6 +5,15 @@ All notable changes to the diy-build-companion plugin.
 Releases up to and including 1.0.1 were published as the `standalone-skills` plugin; the
 rename is recorded in 2.0.0 below.
 
+## [2.1.2] - 2026-12-24
+
+### Added
+- **`skills/diy-continue/reference/sketchup-mcp-tips.md`**: span a horizontal piece between the
+  inner faces of two uprights, not their centre lines; five checks a collision check does not
+  cover (coordinates against the drawings, normals, duplicate groups, garbage bounds, every design
+  document); what to do when `open_file` opens a second read-only tab; and when to erase a hidden
+  placeholder.
+
 ## [2.1.1] - 2026-09-29
 
 ### Changed
