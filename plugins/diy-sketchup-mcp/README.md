@@ -3,9 +3,9 @@
 **Version**: 0.1.0
 
 Registers the community [SketchUp MCP server](https://github.com/mhyrr/sketchup-mcp)
-(`sketchup-mcp` on PyPI) so Claude Code can drive a running SketchUp desktop app: create, move and
+(`sketchup-mcp` on PyPI) so Claude Code can drive a running SketchUp desktop app. It can create, move and
 delete components, set materials, cut joinery, export scenes, and run arbitrary Ruby inside
-SketchUp via `eval_ruby`. The server is scoped to this plugin: it is registered only while
+SketchUp via `eval_ruby`. The server is scoped to this plugin, so it is registered only while
 `diy-sketchup-mcp` is enabled, not for every `diy-build-companion` user.
 
 ## What it does
@@ -28,7 +28,7 @@ SketchUp via `eval_ruby`. The server is scoped to this plugin: it is registered 
   request, so an idle Claude Code session with this plugin enabled can freeze SketchUp and make
   another session's calls time out. Keep the plugin enabled in only the one session you are
   modelling in, and disable it when you are not modelling.
-- **No bundled skill**: usage patterns, connection-flakiness triage and known geometry bugs live in
+- **No bundled skill**. Usage patterns, connection-flakiness triage and known geometry bugs live in
   `diy-build-companion`'s
   [`reference/sketchup-mcp-tips.md`](https://github.com/YoungLeadersDotTech/young-leaders-tech-marketplace/blob/master/plugins/diy-build-companion/skills/diy-continue/reference/sketchup-mcp-tips.md).
   Read it before a modelling session, or use it through `diy-build-companion`'s `diy-continue`

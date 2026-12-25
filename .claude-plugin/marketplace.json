@@ -65,7 +65,7 @@
       "name": "mod-kit",
       "source": "./plugins/mod-kit",
       "version": "1.19.1",
-      "description": "Shared kit for Claude Code mods: a Mod check pane that shows on screen whether this session can run mods, the panel registry ($.modKit) the marketplace dashboard reads, the building blocks every mod reuses, and eval-design, a designer evaluator for web pages, HTML tools, slides, mod panes and terminal layouts."
+      "description": "Shared kit for Claude Code mods, with a Mod check pane that shows on screen whether this session can run mods, the panel registry ($.modKit) the marketplace dashboard reads, the building blocks every mod reuses, and eval-design, a designer evaluator for web pages, HTML tools, slides, mod panes and terminal layouts."
     },
     {
       "name": "marketplace-dashboard",

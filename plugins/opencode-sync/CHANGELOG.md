@@ -4,7 +4,7 @@ All notable changes to the opencode-sync skill.
 
 ## [1.8.1] - 2026-12-13
 
-Wording only, no behaviour change. The one-line description (manifest, marketplace entry and README) said "agent ecosystem", a vague phrase; it now says "set of agents".
+Wording only, no behaviour change. The one-line description (manifest, marketplace entry and README) used a vague phrase for what it keeps usable; it now says "set of agents".
 
 ## [1.8.0] - 2026-12-04
 
