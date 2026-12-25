@@ -10,7 +10,7 @@ Tailored for ADHD, useful for all. The four techniques that matter most when foc
 bottleneck carry a small superscript **ADHD** tag, explained once on the Method tab. The rest is
 good memory practice for anyone and is left untagged.
 
-Try it without installing anything: the same page runs on
+Try it without installing anything. The same page runs on
 [tools.youngleaders.tech](https://tools.youngleaders.tech/), loaded with a real 20-slide example.
 The example says so up front, with a "Use my own talk" button that takes you to the Your talk tab.
 
