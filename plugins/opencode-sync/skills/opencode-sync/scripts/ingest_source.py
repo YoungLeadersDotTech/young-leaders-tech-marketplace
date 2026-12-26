@@ -56,7 +56,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import opencode_version  # noqa: E402
 
 try:
-    from validate_dual import discover, split_frontmatter, fm_get
+    from validate_dual import discover, split_frontmatter, fm_get, is_test_fixture
 except Exception as e:  # pragma: no cover - import guard
     print(f"ERROR: cannot import validate_dual helpers: {e}", file=sys.stderr)
     sys.exit(2)
@@ -181,12 +181,8 @@ def find_mcp_servers(root, scan_dirs=None):
     """Collect mcpServers from any .mcp.json in the source or selected subdirs."""
     servers = {}
     files = []
-    if scan_dirs:
-        for d in scan_dirs:
-            files.extend(list(Path(d).rglob(".mcp.json")))
-            files.extend(list(Path(d).glob(".mcp.json")))
-    else:
-        files = list(root.rglob(".mcp.json")) + list(root.glob(".mcp.json"))
+    for d in scan_dirs or [root]:
+        files.extend(f for f in Path(d).rglob(".mcp.json") if not is_test_fixture(f, root))
     for f in files:
         try:
             data = json.loads(f.read_text())

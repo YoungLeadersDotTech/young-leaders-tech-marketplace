@@ -1,6 +1,6 @@
 # opencode-sync
 
-**Version**: 1.8.1
+**Version**: 1.8.2
 **Author**: Young Leaders Tech
 **License**: MIT
 
@@ -23,7 +23,7 @@ The plugin is built around a single skill, `opencode-sync`, which covers setup, 
 - **Reference docs** - field mapping, tool translation, validator rules (15 OpenCode rules),
   memory wiring, skill exposure, capability guidance, and `opencode-v2.md` (what changed in
   OpenCode 2, each row marked documented or observed)
-- **Regression tests** - 345 tests under `plugins/opencode-sync/tests/`, including golden tests that
+- **Regression tests** - 350 tests under `plugins/opencode-sync/tests/`, including golden tests that
   freeze the v1 output byte for byte
 
 ## OpenCode 1 and 2

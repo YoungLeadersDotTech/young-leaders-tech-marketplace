@@ -58,6 +58,7 @@ from pathlib import Path
 
 import compat_note
 import opencode_version
+from validate_dual import is_test_fixture
 
 # Directories OpenCode scans for commands. The same name in both is a conflict.
 COMMAND_DIRS = ("command", "commands")
@@ -494,7 +495,7 @@ def main():
     for raw in args.inputs:
         p = Path(raw)
         if p.is_dir():
-            files.extend(sorted(p.glob("**/*.md")))
+            files.extend(f for f in sorted(p.glob("**/*.md")) if not is_test_fixture(f, p))
         elif p.is_file():
             files.append(p)
         else:

@@ -1,7 +1,7 @@
 ---
 name: opencode-sync
 description: Generates OpenCode agents and MCP config from canonical Claude Code sources, validates both runtimes' rule sets, and detects drift. Use when adding OpenCode support or checking cross-runtime compliance.
-version: 1.8.1
+version: 1.8.2
 user-invocable: true
 category: Cross-Runtime Tooling
 tags:
@@ -10,7 +10,7 @@ tags:
   - sync
   - validation
   - drift-detection
-last-updated: 2026-12-03
+last-updated: 2026-12-26
 allowed-tools:
   - Read
   - Write
@@ -115,6 +115,8 @@ Stored at `<repo>/.opencode-sync/config.json` (recommend committing it so CI can
 Add `"opencode_version": 2` (or `1`) to pin the target for the whole repo. The doctor and CI then agree with the generators without a flag.
 
 The model map MUST be verified against the live models.dev registry on first run - model ids change and this skill never hardcodes a guess silently (see E5).
+
+**Where the manifest goes**: the scripts default it to `.opencode-sync/manifest.json`, relative to the folder you run them from, not to the files they read. A run from a repo checkout that writes the manifest therefore leaves an untracked `.opencode-sync/` folder there. Commit it, ignore it, or pass `--manifest <path>` to put it elsewhere.
 
 ## Phase 1: Mode Selection
 
