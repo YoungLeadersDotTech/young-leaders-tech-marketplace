@@ -26,6 +26,9 @@ Rule families:
   deep      everything standard finds PLUS hidden dirs - .claude/skills,
             .claude/agents, submodules, installed-skill caches
 
+standard and deep skip tests/fixtures folders, unless the path you point at is
+itself inside one.
+
 Discovery classifies by location, mirroring the catalogue-tools convention:
   SKILL.md                 -> skill
   *.md inside an agents/    -> agent       (a Claude Code source file)
@@ -182,6 +185,17 @@ def _plugin_files(base):
     return out
 
 
+def _under_fixtures(path):
+    parts = Path(os.path.abspath(path)).parts
+    return ("tests", "fixtures") in zip(parts, parts[1:])
+
+
+def is_test_fixture(path, target):
+    """True when a scan of target should skip path: it is under a tests/fixtures
+    folder and target itself is not."""
+    return _under_fixtures(path) and not _under_fixtures(target)
+
+
 def discover(root, depth):
     """Return a sorted, de-duplicated list of (Path, kind)."""
     root = Path(root).expanduser()
@@ -199,6 +213,7 @@ def discover(root, depth):
         dirnames[:] = [
             d for d in dirnames
             if d not in ALWAYS_PRUNE and (include_hidden or not d.startswith("."))
+            and not is_test_fixture(os.path.join(dirpath, d), root)
         ]
         for fn in filenames:
             full = Path(dirpath) / fn

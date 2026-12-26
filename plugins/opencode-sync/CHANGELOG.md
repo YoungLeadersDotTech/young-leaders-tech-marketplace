@@ -2,6 +2,14 @@
 
 All notable changes to the opencode-sync skill.
 
+## [1.8.2] - 2026-12-26
+
+### Fixed
+- Scanning a repo or plugin no longer picks up files under `tests/fixtures` as real skills, agents, commands or MCP servers (`validate_dual.py`, `ingest_source.py`, and `sync_agents.py` and `sync_commands.py` when given a folder). A folder or file that is itself inside `tests/fixtures` is still read.
+
+### Changed
+- `SKILL.md` says where the drift manifest goes by default: `.opencode-sync/manifest.json` under the folder the script is run from.
+
 ## [1.8.1] - 2026-12-13
 
 Wording only, no behaviour change. The one-line description (manifest, marketplace entry and README) used a vague phrase for what it keeps usable; it now says "set of agents".
