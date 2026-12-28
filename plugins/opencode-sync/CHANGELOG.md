@@ -2,6 +2,12 @@
 
 All notable changes to the opencode-sync skill.
 
+## [1.8.3] - 2026-12-28
+
+### Fixed
+
+- The validator (CC-02) no longer reports current Claude Code tools, such as `Monitor`, `Workflow` and `EnterWorktree`, as unknown.
+
 ## [1.8.2] - 2026-12-26
 
 ### Fixed
