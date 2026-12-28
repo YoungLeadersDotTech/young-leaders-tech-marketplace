@@ -76,6 +76,14 @@ KNOWN_CLAUDE_TOOLS = {
     "Task", "Agent", "TaskCreate", "TaskUpdate", "TaskGet", "TaskList", "Skill",
     "AskUserQuestion", "NotebookEdit", "ToolSearch", "SendMessage",
     "ScheduleWakeup", "EnterPlanMode", "ExitPlanMode", "TaskOutput", "TaskStop",
+    # The rest of code.claude.com/docs/en/tools-reference, read 2026-12-28.
+    "Artifact", "CodeHost", "CronCreate", "CronDelete", "CronList", "EndConversation",
+    "EnterWorktree", "ExitWorktree", "ListAgents", "ListConnectors", "ListMcpResourcesTool",
+    "ListPlugins", "ListSkills", "LSP", "McpEvents", "Monitor", "PowerShell", "PushNotification",
+    "ReadMcpResourceTool", "ReadNotifications", "RemoteTrigger", "REPL", "ReportFindings",
+    "SearchMcpRegistry", "SearchPlugins", "SearchSkills", "SendUserFile",
+    "ShareOnboardingGuide", "SubagentHandback", "SuggestConnectors", "SuggestPluginInstall",
+    "SuggestSkills", "WaitForMcpServers", "Workflow", "propose_skills",
 }
 
 # OpenCode agent frontmatter keys by format. A file with any V2 key is read as V2,

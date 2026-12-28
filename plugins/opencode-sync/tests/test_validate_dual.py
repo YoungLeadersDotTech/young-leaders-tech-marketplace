@@ -401,6 +401,13 @@ class AllowlistTests(Tmp):
         f = self.findings("demo/SKILL.md", skill, major=2, target="claude")
         self.assertFalse(self.has(f, "CC-02"), [x.msg for x in f])
 
+    def test_every_tool_in_the_tools_reference_is_known(self):
+        # code.claude.com/docs/en/tools-reference, read 2026-12-28
+        names = "Artifact CodeHost CronCreate CronDelete CronList EndConversation EnterWorktree ExitWorktree ListAgents ListConnectors ListMcpResourcesTool ListPlugins ListSkills LSP McpEvents Monitor PowerShell PushNotification ReadMcpResourceTool ReadNotifications RemoteTrigger REPL ReportFindings SearchMcpRegistry SearchPlugins SearchSkills SendUserFile ShareOnboardingGuide SubagentHandback SuggestConnectors SuggestPluginInstall SuggestSkills WaitForMcpServers Workflow propose_skills".split()
+        skill = "---\nname: demo\ndescription: Demo skill.\nallowed-tools:\n" + "".join(f"  - {n}\n" for n in names) + "---\n\nBody.\n"
+        f = self.findings("demo/SKILL.md", skill, major=2, target="claude")
+        self.assertFalse(self.has(f, "CC-02"), [x.msg for x in f])
+
     def test_a_genuinely_unknown_tool_still_warns(self):
         skill = "---\nname: demo\ndescription: Demo skill.\nallowed-tools:\n  - NotATool\n---\n\nBody.\n"
         f = self.findings("demo/SKILL.md", skill, major=2, target="claude")
